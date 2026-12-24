@@ -407,7 +407,7 @@ $('cancel').addEventListener('click',rsOff);
 const H=window.claude&&window.claude.hot;
 const mig=o=>{const RJ={'ノーマル':'NORMAL','レア':'RARE','スーペリア':'SUPERIOR','ヒロイック':'HEROIC','レジェンダリー':'LEGENDARY'};if(o&&RJ[o['ehtc-rar']])o['ehtc-rar']=RJ[o['ehtc-rar']];if(o)Object.keys(o).forEach(k=>{if(o[k]==='種族')o[k]='霊長類';if(typeof o[k]==='string'&&o[k].includes('洞察のヘルム'))o[k]=o[k].replace('洞察のヘルム','洞察の兜')});
  if(o&&o['ehtc-job']&&!SKD[o['ehtc-job']]){const v=o['ehtc-job'],L=JG.find(x=>sp(x[1]).includes(v)||sp(x[2]).includes(v));if(L){o['ehtc-job']=L[0];o[sp(L[1]).includes(v)?'ehtc-j3':'ehtc-j4']=v}}return o};
-const start=d=>{let o=d&&Object.keys(d).length?d:null;if(!o){try{o=JSON.parse(localStorage.getItem('ehtc-v1')||'null')}catch(e){}}load(mig(o)||{});calc()};
+const start=d=>{let o=d&&Object.keys(d).length?d:null;if(!o){try{o=JSON.parse(localStorage.getItem('ehtc-v1')||'null')}catch(e){}}{const t=JSON.stringify(o||{});load(mig(JSON.parse(t))||{});load(mig(JSON.parse(t))||{})}calc()};
 const DLP=window.claude&&typeof window.claude.use==='function'?window.claude.use('downloads').catch(()=>null):null;
 $('exp').addEventListener('click',()=>{save();const nm=(g('name')||'名前なし').trim(),jb=g('j4')||g('j3')||g('j2')||g('job')||'職業なし';const fn=(nm+'_'+jb).replace(/[\\/:*?"<>|\s]+/g,'_')+'.json';
  const txt=JSON.stringify({app:'EHTビルドシミュレーター',ver:1,data:state},null,1);
@@ -417,9 +417,9 @@ $('exp').addEventListener('click',()=>{save();const nm=(g('name')||'名前なし
  dlA(bl,fn);addSave()});
 function dlA(bl,fn){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('imp').addEventListener('click',()=>$('file').click());
-$('file').addEventListener('change',e=>{e.stopPropagation();const f=$('file').files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{let o=null;try{o=JSON.parse(rd.result)}catch(x){}const d=o&&o.data&&typeof o.data==='object'?o.data:o;if(!d||typeof d!=='object'||!Object.keys(d).some(k=>k.startsWith('ehtc-'))){alertBox('このファイルは読み込めませんでした');return}load(mig(d));calc();alertBox('「'+f.name+'」を読み込みました')};rd.readAsText(f);$('file').value=''});
+$('file').addEventListener('change',e=>{e.stopPropagation();const f=$('file').files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{let o=null;try{o=JSON.parse(rd.result)}catch(x){}const d=o&&o.data&&typeof o.data==='object'?o.data:o;if(!d||typeof d!=='object'||!Object.keys(d).some(k=>k.startsWith('ehtc-'))){alertBox('このファイルは読み込めませんでした');return}{const t=JSON.stringify(d);load(mig(JSON.parse(t)));calc();load(mig(JSON.parse(t)))}calc();alertBox('「'+f.name+'」を読み込みました')};rd.readAsText(f);$('file').value=''});
 function alertBox(t){const m=$('msgi');m.textContent=t;m.hidden=false;clearTimeout(alertBox.t);alertBox.t=setTimeout(()=>{m.hidden=true},4000);if(R.classList.contains('nyan'))nyan(true)}
-window.EHTC={load:o=>{load(mig(o||{}));calc()},get:()=>{calc();save();return state},alert:alertBox};
+window.EHTC={load:o=>{const t=JSON.stringify(o||{});load(mig(JSON.parse(t)));calc();load(mig(JSON.parse(t)));calc()},get:()=>{calc();save();return state},alert:alertBox};
 if(H&&H.ready){H.snapshot(()=>state);H.ready(start)}else start(null);
 })();
 </script>

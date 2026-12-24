@@ -299,6 +299,13 @@ window.ehtView = function () {
     return out.map((c, i) => Object.assign(c, { h: H[i] }));
   }
 
+  // 読み込んだ内容が全部画面に入ったか確かめる（入っていなければもう一度読み込む）
+  function loadSafe(o) {
+    const ok = () => { const s = EHTC.get(); return Object.keys(o).every(k => String(s[k] == null ? '' : s[k]) === String(o[k])); };
+    for (let i = 0; i < 3; i++) { EHTC.load(o); if (ok()) return true; }
+    return false;
+  }
+
   // ── 読み込み・保存 ──
   let loaded = '', saving = false, pending = false, quietUntil = 0, timer = null;
   function busy(b) { ['gload', 'gsave'].forEach(k => { const e = $g(k); if (e) e.disabled = b; }); }
@@ -317,7 +324,8 @@ window.ehtView = function () {
       busy(false);
       let o = {}; try { o = j ? JSON.parse(j) : {}; } catch (x) { }
       quietUntil = Date.now() + 1500;
-      EHTC.load(o); loaded = t; stat('「' + t + '」を表示中');
+      const okLoad = loadSafe(o); loaded = okLoad ? t : '';
+      if (!okLoad) EHTC.alert('「' + t + '」の一部が読み込めませんでした。自動保存は止めています。'); stat('「' + t + '」を表示中');
       if (!quiet) EHTC.alert('「' + t + '」を読み込みました');
       if (then) setTimeout(then, 400);
     }).withFailureHandler(er => { busy(false); stat(''); EHTC.alert('読み込めませんでした：' + er.message); }).getData(t);
@@ -378,16 +386,18 @@ window.ehtView = function () {
 
   // ── 全タブ作り直し ──
   function rebuildAll(list) {
-    let i = 0, ok = 0;
+    let i = 0, ok = 0; const bad = [];
     const next = () => {
-      if (i >= list.length) { stat('作り直しが終わりました（' + ok + '件）', '#15803d'); EHTC.alert('すべてのタブを作り直しました（' + ok + '件）'); window.EHT_REBUILD = 0; tabs(loaded); return; }
+      if (i >= list.length) { stat('作り直しが終わりました（' + ok + '件）', '#15803d'); EHTC.alert('すべてのタブを作り直しました（' + ok + '件）' + (bad.length ? '。読み込めずに飛ばしたタブ：' + bad.join('、') : '')); window.EHT_REBUILD = 0; tabs(loaded); return; }
       const t = list[i++];
       stat('作り直し中… ' + i + ' / ' + list.length + '　' + t, '#b45309');
       run().withSuccessHandler(j => {
         if (!j) return next();
         let o = {}; try { o = JSON.parse(j); } catch (x) { return next(); }
-        quietUntil = Date.now() + 1500; EHTC.load(o); loaded = t;
-        setTimeout(() => save(t, () => { ok++; next(); }, () => next()), 500);
+        quietUntil = Date.now() + 1500;
+        if (!loadSafe(o)) { bad.push(t); return next(); }
+        loaded = t;
+        setTimeout(() => save(t, () => { ok++; next(); }, () => next()), 300);
       }).withFailureHandler(() => next()).getData(t);
     };
     next();
