@@ -240,7 +240,7 @@ window.ehtView = function () {
   const txt = k => { const e = $g(k); if (!e || !e.value) return ''; const o = e.selectedOptions && e.selectedOptions[0]; return o ? o.text : e.value; };
   const run = () => google.script.run;
 
-  // ボタン類を作る（ファイル保存・読み込みは使わないので隠す）
+  // ボタン類を作る（ファイル保存・読み込みは、ほかの人とビルドを受け渡しするときに使う）
   const ex = $g('exp'), im = $g('imp');
   if (ex && !$g('gtab')) {
     const mk = (tag, id, text) => { const e = document.createElement(tag); e.className = 'sub'; e.id = 'ehtc-' + id; if (tag === 'button') e.type = 'button'; if (text) e.textContent = text; ex.parentNode.insertBefore(e, ex); return e; };
@@ -248,7 +248,6 @@ window.ehtView = function () {
     mk('button', 'gload', '読み込む');
     mk('button', 'gsave', 'このタブに保存');
     const st = mk('span', 'gstat', ''); st.className = ''; st.style.cssText = 'font-size:12px;color:#6b7280;align-self:center;min-width:9em';
-    ex.hidden = true; if (im) im.hidden = true;
   }
   const stat = (t, color) => { const e = $g('gstat'); if (e) { e.textContent = t; e.style.color = color || '#6b7280'; } };
 
@@ -307,7 +306,9 @@ window.ehtView = function () {
   }
 
   // ── 読み込み・保存 ──
-  let loaded = '', saving = false, pending = false, quietUntil = 0, timer = null;
+  let loaded = '', saving = false, pending = false, quietUntil = 0, timer = null, gen = 0;
+  // 自動保存を待っている変更があれば、画面の中身が入れ替わる前に保存しておく
+  function flush() { if (!timer) return; clearTimeout(timer); timer = null; if (loaded && !window.EHT_REBUILD) save(loaded); }
   function busy(b) { ['gload', 'gsave'].forEach(k => { const e = $g(k); if (e) e.disabled = b; }); }
   function fillTabs(list, sel) {
     const e = $g('gtab');
@@ -319,6 +320,7 @@ window.ehtView = function () {
   }
   function load(t, quiet, then) {
     if (!t) return;
+    flush(); gen++;
     busy(true); stat('読み込み中…');
     run().withSuccessHandler(j => {
       busy(false);
@@ -334,11 +336,13 @@ window.ehtView = function () {
     const st = EHTC.get();
     const row = summaryRow();
     const view = window.ehtView();
+    const my = gen;
     saving = true; stat('保存中…');
     run().withSuccessHandler(nt => {
-      saving = false; loaded = nt;
-      stat('「' + nt + '」に保存しました', '#15803d');
-      if (nt !== t) tabs(nt);
+      saving = false;
+      // 保存中に別のタブやファイルを読み込んでいたら、保存先は変えない
+      if (my === gen) { loaded = nt; stat('「' + nt + '」に保存しました', '#15803d'); if (nt !== t) tabs(nt); }
+      else if (nt !== t) tabs(loaded || $g('gtab').value);
       if (done) done(nt);
       if (pending) { pending = false; autoSave(); }
     }).withFailureHandler(er => {
@@ -357,12 +361,20 @@ window.ehtView = function () {
   }
   // 自動保存：読み込んだタブへ、変更が止まってから少しあとに保存
   function autoSave() {
+    timer = null;
     if (!loaded || window.EHT_REBUILD) return;
     if (saving) { pending = true; return; }
     save(loaded);
   }
   const host = document.getElementById('ehtc') || document.body;
   const onEdit = e => {
+    // ファイルを読み込むとき：開いていたタブに自動で上書きしないよう、保存先を外す
+    if (e.target && e.target.id === 'ehtc-file') {
+      if (e.type !== 'change' || !e.target.files || !e.target.files[0]) return;
+      flush(); gen++; loaded = ''; pending = false; quietUntil = Date.now() + 1500;
+      stat('ファイルの内容です。保存先のタブを選んで「このタブに保存」を押してください', '#b45309');
+      return;
+    }
     if (Date.now() < quietUntil || !loaded) return;
     if (e.target && /^ehtc-g/.test(e.target.id || '')) return;
     clearTimeout(timer); stat('変更あり（まもなく自動保存）', '#b45309');
