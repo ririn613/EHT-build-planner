@@ -369,7 +369,7 @@ window.ehtView = function () {
       return;
     }
     if (Date.now() < quietUntil || window.EHT_REBUILD) return;
-    if (e.target && /^ehtc-(g|theme)/.test(e.target.id || '')) return;
+    if (e.target && /^ehtc-(g|theme|ugo)/.test(e.target.id || '')) return;
     edits++; stat('保存していない変更があります', '#b45309');
   };
   host.addEventListener('change', onEdit, true);
