@@ -277,7 +277,7 @@ window.ehtView = function () {
     const focus = { 'ボス': 'ボス類', '悪魔': '悪魔類', '霊長': '霊長類', 'PVP': '霊長類', '動物': '動物類', 'アンデッド': 'アンデッド類', 'タンク': '体力' }[val('task')];
     const op = k => cell(num(T[k]), k === focus ? { ha: 'RIGHT', bg: SPL[k], fc: SPC[k], b: 1 } : { ha: 'RIGHT' });
     const lack = num(L.lack);
-    return [
+    const out = [
       cell(val('name'), { bg: jc[1], fc: jc[0], b: 1 }),
       cell(val('j4') || val('j3') || val('j2') || val('job'), { bg: jc[1], fc: jc[0], b: 1 }),
       cell(val('task'), TASK[val('task')] ? { bg: TASK[val('task')], fc: '#ffffff', b: 1, ha: 'CENTER' } : {}),
@@ -290,8 +290,13 @@ window.ehtView = function () {
       cell(L.spd == null ? '' : Math.round(L.spd * 1000) / 1000, { ha: 'RIGHT' }),
       cell(lack, lack === '' ? {} : (lack > 0 ? { fc: '#dc2626', b: 1, ha: 'RIGHT', bg: '#ffe4e8' } : { fc: '#15803d', b: 1, ha: 'RIGHT' })),
       op('致命打率'), op('回避率'), op('被ダメ25%カット率'), op('全体攻撃力'), op('致命被害'),
-      op('霊長類'), op('ボス類'), op('悪魔類'), op('動物類'), op('アンデッド類'), op('体力'), op('吸血')
+      op('霊長類'), op('ボス類'), op('悪魔類'), op('動物類'), op('アンデッド類'), op('体力'), op('吸血'),
+      cell(val('memo'), { wrap: 1 })
     ];
+    // まとめの見出し名（この名前の列に書き込むので、まとめの列を並べ替えても大丈夫）
+    const H = ['名前', '職業', '担当', '性格', 'レアリティ', '特性', '美徳', 'ランク', 'スキル', 'ペット特性', '蹄鉄', '鞍', '手綱', '武器', '頭', 'ユニーク',
+      '攻撃速度（秒）', '0.25まで', '致命打率', '回避率', '被ダメ25%カット率', '全体攻撃力', '致命被害', '霊長類', 'ボス類', '悪魔類', '動物類', 'アンデッド類', '体力', '吸血', 'メモ'];
+    return out.map((c, i) => Object.assign(c, { h: H[i] }));
   }
 
   // ── 読み込み・保存 ──
