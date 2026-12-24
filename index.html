@@ -395,7 +395,7 @@ function nyan(on){const w=document.createTreeWalker(R,NodeFilter.SHOW_TEXT,{acce
  L.forEach(n=>{const op=n.parentElement&&n.parentElement.tagName==='OPTION'?n.parentElement:null;if(on){if(!NY.has(n)){NY.set(n,n.nodeValue);if(op&&!op.hasAttribute('value'))op.setAttribute('value',n.nodeValue)}const t=nyT(NY.get(n));if(n.nodeValue!==t)n.nodeValue=t}else if(NY.has(n)){n.nodeValue=NY.get(n);NY.delete(n)}})}
 const UNL={dark:[5,'ダーク'],pastel:[10,'パステル'],nyan:[20,'ネコ']};
 const svN=()=>{try{return +localStorage.getItem('ehtc-saves')||0}catch(e){return 0}};
-const unl=m=>!UNL[m]||svN()>=UNL[m][0];
+const unl=m=>!!window.EHT_SHEET||!UNL[m]||svN()>=UNL[m][0];
 function themeOpts(){const e=$('theme'),v=e.value,L=[['norm','ノーマル'],['dark','ダーク'],['pastel','パステル'],['nyan','ネコ']].filter(x=>unl(x[0]));e.innerHTML=L.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');e.value=L.some(x=>x[0]===v)?v:'norm'}
 function addSave(){let c=svN()+1;try{localStorage.setItem('ehtc-saves',c)}catch(e){}themeOpts();const h=Object.keys(UNL).find(k=>UNL[k][0]===c);if(h)setTimeout(()=>alertBox('🎉 表示の色「'+UNL[h][1]+'」が解放されました！右上の色の選択から選べます'),1200)}
 const setTheme=m=>{if(!['norm','dark','pastel','nyan'].includes(m)||!unl(m))m='norm';R.classList.toggle('mono',m==='mono');R.classList.toggle('norm',m==='norm'||m==='dark');R.classList.toggle('dark',m==='dark');R.classList.toggle('nyan',m==='nyan');nyan(m==='nyan');if(document.body.dataset.ehtcPage!=null)document.body.style.background=m==='mono'?'#f4f4f4':m==='norm'?'#eef1f5':m==='dark'?'#0f1115':m==='nyan'?'#fbf1e4':'';$('theme').value=m;try{localStorage.setItem('ehtc-theme2',m)}catch(e){}};
