@@ -290,7 +290,7 @@ window.ehtView = function () {
       cell(L.spd == null ? '' : Math.round(L.spd * 1000) / 1000, { ha: 'RIGHT' }),
       cell(lack, lack === '' ? {} : (lack > 0 ? { fc: '#dc2626', b: 1, ha: 'RIGHT', bg: '#ffe4e8' } : { fc: '#15803d', b: 1, ha: 'RIGHT' })),
       op('致命打率'), op('回避率'), op('被ダメ25%カット率'), op('全体攻撃力'), op('致命被害'),
-      op('霊長類'), op('悪魔類'), op('動物類'), op('アンデッド類'), op('ボス類'), op('体力'), op('吸血')
+      op('霊長類'), op('ボス類'), op('悪魔類'), op('動物類'), op('アンデッド類'), op('体力'), op('吸血')
     ];
   }
 
