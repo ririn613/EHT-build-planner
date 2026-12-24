@@ -437,7 +437,7 @@ font:15px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-s
 </div>
 <script>
 (function(){
-const R=document.getElementById('ehtc');if(!R)return;if(window.EHT_SHEET){R.querySelector('.ver').textContent='v26.12.001s';const ab=document.getElementById("ehtc-about");if(ab)ab.remove()}
+const R=document.getElementById('ehtc');if(!R)return;if(window.EHT_SHEET){R.querySelector('.ver').textContent='v26.12.001s';const ab=document.getElementById("ehtc-about");if(ab)ab.remove();const li=[...R.querySelectorAll('li')].find(x=>x.textContent.startsWith('入力はこのブラウザに'));if(li)li.innerHTML='<b>自動では保存されません。</b>入力が終わったら「このタブに保存」を押してください。押すまでは、タブの内容は変わりません。'}
 const $=i=>document.getElementById('ehtc-'+i),sp=s=>s.split(',');
 const PCE={'光陰矢の如し':['回避率',3],'シャープな':['致命打率',3],'鈍臭い':['回避率',-3],'鈍い':['致命打率',-3]};
 const PERS={'英雄気取り':7,'裕福な':0,'ギャンブラー':0,'鉄の男':0,'力持ち':0,'すばしっこい':10,'光陰矢の如し':0,'シャープな':0,'走りの早い':0,'リーダーシップ':0,'元気溢れる':0,'ガリガリ':0,'スマイル':0,'間抜けな':0,'薬物中毒':0,'平凡な':0,'キーボード戦士':0,'破天荒な':0,'いたずらっ子':0,'無礼な':0,'怖がり':0,'病院が怖い':0,'ど根性':0,'虚弱な':0,'鈍感な':-10,'鈍臭い':0,'鈍い':0,'のろま':0,'困ったちゃん':0,'クマ':0,'デブ':0,'憂鬱な':0,'気難しい':0};

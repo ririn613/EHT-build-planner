@@ -34,7 +34,7 @@ window.ehtView = function () {
   // ── 見出し ──
   const job = val('job'), jc = JC[job] || ['#374151', '#f3f4f6'];
   let r = newRow(44);
-  set(r, 5, { v: '← 押すと入力画面が開きます。入力画面で変えた内容は、少しあとにこのタブへ自動で反映されます。メモはここに直接書けます（まとめのメモと同じ内容になります）。', fc: GRAY, sz: 9, va: 'MIDDLE', wrap: 1 }, 7);
+  set(r, 5, { v: '← 押すと入力画面が開きます。入力画面で「このタブに保存」を押すと、このタブに反映されます（自動では保存されません）。メモはここに直接書けます（まとめのメモと同じ内容になります）。', fc: GRAY, sz: 9, va: 'MIDDLE', wrap: 1 }, 7);
   r = newRow(40);
   set(r, 1, { v: val('name') || '（名前なし）', fc: NAVY, b: 1, sz: 20, va: 'MIDDLE' }, 3);
   set(r, 5, { v: [txt('job'), txt('j2'), txt('j3'), txt('j4')].filter(Boolean).join(' ▸ '), bg: jc[1], fc: jc[0], b: 1, sz: 11, ha: 'CENTER', va: 'MIDDLE' }, 3);
@@ -306,9 +306,11 @@ window.ehtView = function () {
   }
 
   // ── 読み込み・保存 ──
-  let loaded = '', saving = false, pending = false, quietUntil = 0, timer = null, gen = 0;
-  // 自動保存を待っている変更があれば、画面の中身が入れ替わる前に保存しておく
-  function flush() { if (!timer) return; clearTimeout(timer); timer = null; if (loaded && !window.EHT_REBUILD) save(loaded); }
+  // 自動保存はしない。タブに書き込むのは「このタブに保存」を押したときだけ
+  let loaded = '', quietUntil = 0, gen = 0, edits = 0, savedAt = 0;
+  const dirty = () => edits !== savedAt;
+  // 保存していない変更があるときは、画面の中身を入れ替える前に確認する
+  function guard(what, go) { if (!dirty()) return go(); ask('まだ保存していない変更があります。保存せずに' + what + 'か？', go, '保存せずに読み込む'); }
   function busy(b) { ['gload', 'gsave'].forEach(k => { const e = $g(k); if (e) e.disabled = b; }); }
   function fillTabs(list, sel) {
     const e = $g('gtab');
@@ -320,14 +322,14 @@ window.ehtView = function () {
   }
   function load(t, quiet, then) {
     if (!t) return;
-    flush(); gen++;
+    gen++;
     busy(true); stat('読み込み中…');
     run().withSuccessHandler(j => {
       busy(false);
       let o = {}; try { o = j ? JSON.parse(j) : {}; } catch (x) { }
       quietUntil = Date.now() + 1500;
-      const okLoad = loadSafe(o); loaded = okLoad ? t : '';
-      if (!okLoad) EHTC.alert('「' + t + '」の一部が読み込めませんでした。自動保存は止めています。'); stat('「' + t + '」を表示中');
+      const okLoad = loadSafe(o); loaded = okLoad ? t : ''; savedAt = edits;
+      if (!okLoad) EHTC.alert('「' + t + '」の一部が読み込めませんでした。このまま保存すると、読み込めなかった部分が消えます。'); stat('「' + t + '」を表示中');
       if (!quiet) EHTC.alert('「' + t + '」を読み込みました');
       if (then) setTimeout(then, 400);
     }).withFailureHandler(er => { busy(false); stat(''); EHTC.alert('読み込めませんでした：' + er.message); }).getData(t);
@@ -336,17 +338,15 @@ window.ehtView = function () {
     const st = EHTC.get();
     const row = summaryRow();
     const view = window.ehtView();
-    const my = gen;
-    saving = true; stat('保存中…');
+    const my = gen, at = edits;
+    stat('保存中…');
     run().withSuccessHandler(nt => {
-      saving = false;
       // 保存中に別のタブやファイルを読み込んでいたら、保存先は変えない
-      if (my === gen) { loaded = nt; stat('「' + nt + '」に保存しました', '#15803d'); if (nt !== t) tabs(nt); }
+      if (my === gen) { loaded = nt; savedAt = at; if (dirty()) stat('保存していない変更があります', '#b45309'); else stat('「' + nt + '」に保存しました', '#15803d'); if (nt !== t) tabs(nt); }
       else if (nt !== t) tabs(loaded || $g('gtab').value);
       if (done) done(nt);
-      if (pending) { pending = false; autoSave(); }
     }).withFailureHandler(er => {
-      saving = false; stat('保存できませんでした', '#dc2626');
+      stat('保存できませんでした', '#dc2626');
       if (fail) fail(er); else EHTC.alert('保存できませんでした：' + er.message);
     }).saveData(t, JSON.stringify(st), row, view);
   }
@@ -359,31 +359,31 @@ window.ehtView = function () {
     run().withSuccessHandler(j => { busy(false); if (j) ask('「' + t + '」を上書きしますか？', go); else go(); })
       .withFailureHandler(er => { busy(false); EHTC.alert('保存できませんでした：' + er.message); }).getData(t);
   }
-  // 自動保存：読み込んだタブへ、変更が止まってから少しあとに保存
-  function autoSave() {
-    timer = null;
-    if (!loaded || window.EHT_REBUILD) return;
-    if (saving) { pending = true; return; }
-    save(loaded);
-  }
   const host = document.getElementById('ehtc') || document.body;
   const onEdit = e => {
-    // ファイルを読み込むとき：開いていたタブに自動で上書きしないよう、保存先を外す
+    // ファイルを読み込むとき：開いていたタブにうっかり上書きしないよう、保存先を外す
     if (e.target && e.target.id === 'ehtc-file') {
       if (e.type !== 'change' || !e.target.files || !e.target.files[0]) return;
-      flush(); gen++; loaded = ''; pending = false; quietUntil = Date.now() + 1500;
+      gen++; loaded = ''; edits++; quietUntil = Date.now() + 1500;
       stat('ファイルの内容です。保存先のタブを選んで「このタブに保存」を押してください', '#b45309');
       return;
     }
-    if (Date.now() < quietUntil || !loaded) return;
-    if (e.target && /^ehtc-g/.test(e.target.id || '')) return;
-    clearTimeout(timer); stat('変更あり（まもなく自動保存）', '#b45309');
-    timer = setTimeout(autoSave, 2500);
+    if (Date.now() < quietUntil || window.EHT_REBUILD) return;
+    if (e.target && /^ehtc-(g|theme)/.test(e.target.id || '')) return;
+    edits++; stat('保存していない変更があります', '#b45309');
   };
   host.addEventListener('change', onEdit, true);
   host.addEventListener('input', onEdit, true);
 
-  function ask(msg, ok) {
+  // 「ファイルを読み込む」も、保存していない変更があれば確認してから
+  let pass = false;
+  host.addEventListener('click', e => {
+    if (pass || !dirty() || !e.target.closest || !e.target.closest('#ehtc-imp')) return;
+    e.preventDefault(); e.stopPropagation();
+    guard('ファイルを読み込みます', () => { pass = true; try { $g('imp').click(); } finally { pass = false; } });
+  }, true);
+
+  function ask(msg, ok, yes) {
     let o = document.getElementById('gs-ask');
     if (!o) {
       o = document.createElement('div'); o.id = 'gs-ask';
@@ -391,6 +391,7 @@ window.ehtView = function () {
       o.innerHTML = '<div style="background:#fff;color:#222;border-radius:14px;padding:20px 22px;max-width:420px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:15px;line-height:1.6"><div id="gs-askm" style="margin-bottom:16px;font-weight:700"></div><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" id="gs-no" style="padding:8px 16px;border-radius:10px;border:1px solid #ccc;background:#f3f4f6;font:inherit;cursor:pointer">やめる</button><button type="button" id="gs-yes" style="padding:8px 16px;border-radius:10px;border:0;background:#e0507a;color:#fff;font:inherit;font-weight:700;cursor:pointer">上書きする</button></div></div>';
       document.body.appendChild(o);
     }
+    document.getElementById('gs-yes').textContent = yes || '上書きする';
     document.getElementById('gs-askm').textContent = msg; o.style.display = 'flex';
     document.getElementById('gs-no').onclick = () => { o.style.display = 'none'; };
     document.getElementById('gs-yes').onclick = () => { o.style.display = 'none'; ok(); };
@@ -415,7 +416,7 @@ window.ehtView = function () {
     next();
   }
 
-  $g('gload').addEventListener('click', () => load($g('gtab').value, false));
+  $g('gload').addEventListener('click', () => guard('「' + $g('gtab').value + '」を読み込みます', () => load($g('gtab').value, false)));
   $g('gsave').addEventListener('click', manualSave);
   tabs('', r => {
     if (window.EHT_REBUILD) rebuildAll(r.tabs);
