@@ -34,12 +34,19 @@ window.ehtView = function () {
   // ── 見出し ──
   const job = val('job'), jc = JC[job] || ['#374151', '#f3f4f6'];
   let r = newRow(44);
-  set(r, 5, { v: '← 押すと入力画面が開きます。入力画面で変えた内容は、少しあとにこのタブへ自動で反映されます。', fc: GRAY, sz: 9, va: 'MIDDLE', wrap: 1 }, 7);
+  set(r, 5, { v: '← 押すと入力画面が開きます。入力画面で変えた内容は、少しあとにこのタブへ自動で反映されます。メモはここに直接書けます（まとめのメモと同じ内容になります）。', fc: GRAY, sz: 9, va: 'MIDDLE', wrap: 1 }, 7);
   r = newRow(40);
   set(r, 1, { v: val('name') || '（名前なし）', fc: NAVY, b: 1, sz: 20, va: 'MIDDLE' }, 3);
   set(r, 5, { v: [txt('job'), txt('j2'), txt('j3'), txt('j4')].filter(Boolean).join(' ▸ '), bg: jc[1], fc: jc[0], b: 1, sz: 11, ha: 'CENTER', va: 'MIDDLE' }, 3);
   set(r, 9, { v: val('rar') || '', bg: val('rar') === 'ULTIMATE' ? '#ff4fd7' : '#e5e7eb', fc: val('rar') === 'ULTIMATE' ? '#ffffff' : '#374151', b: 1, sz: 11, ha: 'CENTER', va: 'MIDDLE' }, 3);
   r = newRow(4); paint(r, 1, 11, '#c9a227');
+  spacer(10);
+  // メモ（5行目に固定。タブで直接書いても、入力画面とまとめに反映される）
+  const memo = val('memo');
+  r = newRow(Math.max(34, Math.min(120, 18 * (1 + (memo.match(/\n/g) || []).length + Math.floor(memo.length / 70)) + 10)));
+  set(r, 1, { v: '📝 メモ', fc: '#92400e', b: 1, sz: 10, bg: '#fff7d6', va: 'MIDDLE' });
+  set(r, 2, { v: memo, bg: '#fffbea', fc: '#374151', wrap: 1, va: 'MIDDLE' }, 10);
+  boxes.push([r, r, 1, 11]);
   spacer(10);
 
   // ── 基本 ──
@@ -57,8 +64,6 @@ window.ehtView = function () {
   spacer(6);
   r = newRow(26); field(r, 0, '担当', txt('task')); field(r, 1, '性格', txt('pers')); field(r, 2, 'ステータス', [txt('stat'), val('hiho') ? '秘宝' + val('hiho') : '', val('rengo') ? '連合' + val('rengo') : ''].filter(Boolean).join('・'));
   r = newRow(26); field(r, 0, 'ユニーク', [txt('u1'), txt('u2')].filter(Boolean).join('\n')); field(r, 1, '特性', tr); field(r, 2, '美徳', vt);
-  const memo = val('memo');
-  if (memo) { r = newRow(26); set(r, 1, { v: 'メモ', fc: GRAY, sz: 9, bg: CARD, va: 'MIDDLE' }); set(r, 2, { v: memo, bg: '#f8fafc', fc: '#374151', wrap: 1, va: 'MIDDLE' }, 10); }
   spacer(6);
   card(r0, rows.length - 1, 1, 11);
   spacer(12);
@@ -266,7 +271,11 @@ window.ehtView = function () {
       .map(k => ({ '献身': '◆', '正義': 'Π', '名誉': '♛', '慈悲': '♥', '霊性': '✚' }[k.slice(3)] || '') + k.slice(3) + C[k]).join('・');
     const sk = k => { const s = val(k); if (!s) return cell(''); const m = SK[s] || [s.slice(0, 4), '#64748b']; const lv = val(k + 'l'); return cell(m[0] + (lv ? lv : ''), { bg: m[1], fc: '#ffffff', b: 1, ha: 'CENTER' }); };
     const pq = i => { const s = val('q' + i + 's'), r = val('q' + i + 'r'); if (!s) return cell(''); return cell(SER[s] || s.slice(0, 3), { bg: RK[r] || '#f3f4f6', fc: '#111827', b: 1, ha: 'CENTER' }); };
-    const op = k => cell(num(T[k]), { ha: 'RIGHT' });
+    // 担当の種族ダメージ（タンクは体力）を種族の色で目立たせる
+    const SPC = { '霊長類': '#ef8a12', '悪魔類': '#2a4fd8', '動物類': '#2ea043', 'アンデッド類': '#6a2fc9', 'ボス類': '#e0393e', '体力': '#e5485d' };
+    const SPL = { '霊長類': '#fdebd3', '悪魔類': '#dfe6fb', '動物類': '#dcf3e2', 'アンデッド類': '#ebe1fa', 'ボス類': '#fde0e1', '体力': '#fde3e7' };
+    const focus = { 'ボス': 'ボス類', '悪魔': '悪魔類', '霊長': '霊長類', 'PVP': '霊長類', '動物': '動物類', 'アンデッド': 'アンデッド類', 'タンク': '体力' }[val('task')];
+    const op = k => cell(num(T[k]), k === focus ? { ha: 'RIGHT', bg: SPL[k], fc: SPC[k], b: 1 } : { ha: 'RIGHT' });
     const lack = num(L.lack);
     return [
       cell(val('name'), { bg: jc[1], fc: jc[0], b: 1 }),
