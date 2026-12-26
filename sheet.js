@@ -104,16 +104,18 @@ window.ehtView = function () {
   heights[start + 1] = 40;
   set(start + 2, 1, { v: $('msg') ? $('msg').textContent : '', fc: msgEl && /ok/.test(msgEl.className) ? '#15803d' : '#dc2626', b: 1, sz: 10, bg: CARD, wrap: 1 }, 3);
   set(start + 3, 1, { v: $('need') ? $('need').textContent : '', fc: GRAY, sz: 9, bg: CARD, wrap: 1 }, 3);
-  // 表（OP・目標・合計・不足・ペット）
-  const head = ['OP', '目標', '合計', '不足', 'ペット'];
+  // 表（OP・目標・合計・過不足・ペット）
+  const head = ['OP', '目標', '合計', '過不足', 'ペット'];
   const tc = [[5, 2], [7, 1], [8, 2], [10, 1], [11, 1]];
   head.forEach((h, k) => set(start, tc[k][0], { v: h, bg: '#e9edf5', fc: NAVY, b: 1, sz: 9, ha: k ? 'CENTER' : 'LEFT', va: 'MIDDLE' }, tc[k][1]));
   sumRows.forEach((cells, i) => {
     [0, 1, 2, 3, 4].forEach(k => {
       const cl = cells[k] || { t: '', c: '' };
-      const o = { v: k ? (cl.t === '' ? '' : Number(cl.t)) : cl.t, bg: CARD, fc: '#374151', ha: k ? 'CENTER' : 'LEFT', va: 'MIDDLE' };
+      const o = { v: k && cl.t !== '' && !isNaN(cl.t) ? Number(cl.t) : cl.t, bg: CARD, fc: '#374151', ha: k ? 'CENTER' : 'LEFT', va: 'MIDDLE' };
       if (/short/.test(cl.c)) Object.assign(o, { bg: '#ffdde3', fc: '#dc2626', b: 1 });
-      if (/extra/.test(cl.c)) Object.assign(o, { bg: '#fff0d6', fc: '#c2410c' });
+      if (/extra/.test(cl.c)) Object.assign(o, { bg: '#cfe0ff', fc: '#1a45a0', b: 1 });
+      if (/spare/.test(cl.c)) Object.assign(o, { bg: '#e8f0ff', fc: '#1f4fae' });
+      if (/just/.test(cl.c)) Object.assign(o, { bg: '#dcfce7', fc: '#14612f', b: 1 });
       set(start + 1 + i, tc[k][0], o, tc[k][1]);
     });
   });
