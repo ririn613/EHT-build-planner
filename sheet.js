@@ -166,8 +166,10 @@ window.ehtView = function () {
       lines.forEach((ln, i) => {
         const rr = s0 + i;
         if (ln.head !== undefined) {
-          set(rr, c, { v: ln.head, fc: NAVY, b: 1, sz: 11, bg: CARD, va: 'MIDDLE' }, 2);
-          if (ln.tag) set(rr, c + 2, { v: ln.tag, bg: ln.tag === 'ユニーク' ? '#fde68a' : '#e0e7ff', fc: ln.tag === 'ユニーク' ? GOLDT : '#3730a3', sz: 8, b: 1, ha: 'CENTER', va: 'MIDDLE', wrap: 1 });
+          const wide = ln.tag && ln.tag.length > 5;
+          set(rr, c, { v: ln.head, fc: NAVY, b: 1, sz: 11, bg: CARD, va: 'MIDDLE' }, wide ? 1 : 2);
+          if (wide) set(rr, c + 1, { v: ln.tag, bg: '#e0e7ff', fc: '#3730a3', sz: 9, b: 1, ha: 'CENTER', va: 'MIDDLE' }, 2);
+          else if (ln.tag) set(rr, c + 2, { v: ln.tag, bg: ln.tag === 'ユニーク' ? '#fde68a' : '#e0e7ff', fc: ln.tag === 'ユニーク' ? GOLDT : '#3730a3', sz: 8, b: 1, ha: 'CENTER', va: 'MIDDLE', wrap: 1 });
           return;
         }
         set(rr, c, { v: ln.label, fc: ln.uq ? '#b7791f' : GRAY, sz: 9, bg: CARD, va: 'MIDDLE', b: ln.uq ? 1 : 0 });
@@ -230,6 +232,25 @@ window.ehtView = function () {
   spacer(6);
   card(r0, rows.length - 1, 1, 11);
   spacer(12);
+
+  // ── 文字が切れないように合わせる：少し長いだけなら文字を小さく、だめなら折り返して行を高くする ──
+  const tw = (t, sz, b) => [...t].reduce((a, ch) => a + (/[ -~｡-ﾟ]/.test(ch) ? .58 : 1), 0) * sz * 4 / 3 * (b ? 1.03 : 1);
+  const span = {}; merges.forEach(m => { span[m[0] + ',' + m[1]] = m[3]; });
+  rows.forEach((row, ri) => row.forEach((c, ci) => {
+    const t = c.v === undefined || c.v === null ? '' : String(c.v);
+    if (!t) return;
+    let w = -8; for (let k = 0; k < (span[ri + ',' + ci] || 1); k++) w += W[ci + k];
+    const ls = t.split('\n'), long = z => Math.max(...ls.map(x => tw(x, z, c.b)));
+    let z = c.sz || 10;
+    if (!c.wrap && ls.length === 1) {
+      if (long(z) <= w + 5) return;
+      for (const y of [z - 1, z - 2]) if (y >= 8 && long(y) <= w + 4) { c.sz = y; return; }
+      c.wrap = 1;
+    }
+    if (ls.length > 1) c.wrap = 1;
+    const n = ls.reduce((a, x) => a + Math.max(1, Math.ceil(tw(x, z, c.b) / w)), 0);
+    heights[ri] = Math.max(heights[ri], n > 1 ? Math.ceil(n * z * 4 / 3 * 1.32 + 6) : 0);
+  }));
 
   return { widths: W, rows, heights, merges, boxes, line: LINE, page: PAGE };
 };
