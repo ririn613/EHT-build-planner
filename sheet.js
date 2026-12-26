@@ -338,22 +338,56 @@ window.ehtView = function () {
     e.innerHTML = list.map(t => '<option>' + t.replace(/[<&]/g, '') + '</option>').join('');
     e.value = sel; if (!e.value && list.length) e.value = list[0];
   }
-  function tabs(sel, then) {
-    run().withSuccessHandler(r => { fillTabs(r.tabs, sel || r.active); if (then) then(r); }).getTabs();
+  function tabs(sel, then, fail) {
+    run().withSuccessHandler(r => { fillTabs(r.tabs, sel || r.active); if (then) then(r); })
+      .withFailureHandler(er => { if (fail) fail(er); }).getTabs();
   }
-  function load(t, quiet, then) {
+  // 開いた直後：目的のハンターを読み込み終えるまで、入力画面を幕で隠す（違うハンターが見えたり、編集されたりしないように）
+  function cover(msg, retry) {
+    let o = document.getElementById('gs-cover');
+    if (msg === null) { if (o) o.remove(); return; }
+    if (!o) {
+      o = document.createElement('div'); o.id = 'gs-cover';
+      o.style.cssText = 'position:fixed;inset:0;background:#f8fafc;color:#1f2937;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;z-index:9998;font:700 17px/1.7 sans-serif;text-align:center;padding:20px';
+      document.body.appendChild(o);
+    }
+    o.textContent = msg;
+    if (retry) {
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'gs-retry'; b.textContent = 'もう一度読み込む';
+      b.style.cssText = 'padding:9px 20px;border-radius:10px;border:0;background:#e0507a;color:#fff;font:inherit;font-size:15px;cursor:pointer';
+      b.onclick = retry; o.appendChild(b);
+    }
+  }
+  let turn = 0;
+  function begin() {
+    const my = ++turn; let end = false;
+    const bad = () => { if (my !== turn || end) return; end = true; clearTimeout(tm); cover('スプレッドシートから読み込めませんでした。', begin); };
+    const tm = setTimeout(bad, 40000);
+    busy(true); cover('読み込み中…');
+    tabs('', r => {
+      if (my !== turn || end) return;
+      if (window.EHT_REBUILD) { end = true; clearTimeout(tm); busy(false); cover(null); rebuildAll(r.tabs); return; }
+      const t = $g('gtab').value;
+      if (!t) return bad();
+      cover('「' + t + '」を読み込み中…');
+      load(t, true, null, { live: () => my === turn && !end, ok: () => { end = true; clearTimeout(tm); cover(null); }, bad });
+    }, bad);
+  }
+  function load(t, quiet, then, first) {
     if (!t) return;
     gen++;
     busy(true); stat('読み込み中…');
     run().withSuccessHandler(j => {
+      if (first && !first.live()) return;
       busy(false);
       let o = {}; try { o = j ? JSON.parse(j) : {}; } catch (x) { }
       quietUntil = Date.now() + 1500;
       const okLoad = loadSafe(o); loaded = okLoad ? t : ''; savedAt = edits;
       if (!okLoad) EHTC.alert('「' + t + '」の一部が読み込めませんでした。このまま保存すると、読み込めなかった部分が消えます。'); stat('「' + t + '」を表示中');
+      if (first) first.ok();
       if (!quiet) EHTC.alert('「' + t + '」を読み込みました');
       if (then) setTimeout(then, 400);
-    }).withFailureHandler(er => { busy(false); stat(''); EHTC.alert('読み込めませんでした：' + er.message); }).getData(t);
+    }).withFailureHandler(er => { if (first) return first.bad(); busy(false); stat(''); EHTC.alert('読み込めませんでした：' + er.message); }).getData(t);
   }
   function save(t, done, fail) {
     const st = EHTC.get();
@@ -439,8 +473,5 @@ window.ehtView = function () {
 
   $g('gload').addEventListener('click', () => guard('「' + $g('gtab').value + '」を読み込みます', () => load($g('gtab').value, false)));
   $g('gsave').addEventListener('click', manualSave);
-  tabs('', r => {
-    if (window.EHT_REBUILD) rebuildAll(r.tabs);
-    else load($g('gtab').value, true);
-  });
+  begin();
 })();

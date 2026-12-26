@@ -563,7 +563,7 @@ $('peq').innerHTML=PEQ.map((q,i)=>'<div class="card"><div class="ph">'+ico(q[0])
 const F=[...R.querySelectorAll('input,select,textarea')].filter(e=>e.id&&e.id!=='ehtc-theme'&&e.id!=='ehtc-file'&&e.id!=='ehtc-qkv');
 const g=k=>{const e=$(k);return e?e.value:''},n=k=>+g(k)||0;
 let state={};
-function save(){state={};F.forEach(e=>{if(e.value!=='')state[e.id]=e.value});try{localStorage.setItem('ehtc-v1',JSON.stringify(state))}catch(e){}}
+function save(){state={};F.forEach(e=>{if(e.value!=='')state[e.id]=e.value});if(!window.EHT_SHEET)try{localStorage.setItem('ehtc-v1',JSON.stringify(state))}catch(e){}}
 
 function fillSel(k,l,ph){const e=$(k),cur=[...e.options].slice(1).map(o=>o.value).join('|');if(cur===l.join('|'))return;const v=e.value;e.innerHTML=opt(l,ph);e.value=l.includes(v)?v:''}
 const JC={'バーサーカー':['#d9463f','#fde3e1','#f4b3ae'],'パラディン':['#b38600','#fff3c4','#f0d97a'],'レンジャー':['#2f9158','#dcf3e4','#a6dcbb'],'ソーサラー':['#3a72d0','#e0ebfb','#a9c5f0'],'ダークナイト':['#8a55d6','#eee3fc','#cdb2f2']};
@@ -839,7 +839,7 @@ $('cancel').addEventListener('click',rsOff);
 const H=window.claude&&window.claude.hot;
 const mig=o=>{const RJ={'ノーマル':'NORMAL','レア':'RARE','スーペリア':'SUPERIOR','ヒロイック':'HEROIC','レジェンダリー':'LEGENDARY'};if(o&&RJ[o['ehtc-rar']])o['ehtc-rar']=RJ[o['ehtc-rar']];if(o)Object.keys(o).forEach(k=>{if(o[k]==='種族')o[k]='霊長類';if(typeof o[k]==='string'&&o[k].includes('洞察のヘルム'))o[k]=o[k].replace('洞察のヘルム','洞察の兜')});
  if(o&&o['ehtc-job']&&!SKD[o['ehtc-job']]){const v=o['ehtc-job'],L=JG.find(x=>sp(x[1]).includes(v)||sp(x[2]).includes(v));if(L){o['ehtc-job']=L[0];o[sp(L[1]).includes(v)?'ehtc-j3':'ehtc-j4']=v}}return o};
-const start=d=>{let o=d&&Object.keys(d).length?d:null;if(!o){try{o=JSON.parse(localStorage.getItem('ehtc-v1')||'null')}catch(e){}}{const t=JSON.stringify(o||{});load(mig(JSON.parse(t))||{});load(mig(JSON.parse(t))||{})}calc()};
+const start=d=>{let o=d&&Object.keys(d).length?d:null;if(!o&&!window.EHT_SHEET){try{o=JSON.parse(localStorage.getItem('ehtc-v1')||'null')}catch(e){}}{const t=JSON.stringify(o||{});load(mig(JSON.parse(t))||{});load(mig(JSON.parse(t))||{})}calc()};
 const DLP=window.claude&&typeof window.claude.use==='function'?window.claude.use('downloads').catch(()=>null):null;
 $('exp').addEventListener('click',()=>{save();const nm=(g('name')||'名前なし').trim(),jb=g('j4')||g('j3')||g('j2')||g('job')||'職業なし';const fn=(nm+'_'+jb).replace(/[\\/:*?"<>|\s]+/g,'_')+'.json';
  const txt=JSON.stringify({app:'EHTビルドシミュレーター',ver:1,data:state},null,1);
