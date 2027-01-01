@@ -360,7 +360,7 @@ window.ehtView = function () {
     b.onclick = () => {
       if (window.EHT_REBUILD) return EHTC.alert('作り直しの途中です。終わってから閉じてください');
       if (!dirty()) return bye();
-      ask('保存していない変更があります。' + (loaded ? '「' + $g('gtab').value + '」に' : '') + '保存しますか？', () => manualSave(bye), '保存して閉じる', { no: 'キャンセル', mid: '保存せずに閉じる', onMid: () => { if (loaded) delDraft(loaded); bye(); } });
+      ask('保存していない変更があります。' + (loaded ? '「' + $g('gtab').value + '」に' : '') + (loaded ? '上書きしますか？' : '保存しますか？'), () => manualSave(bye), '上書きして閉じる', { no: 'キャンセル', mid: '保存せずに閉じる', onMid: () => { if (loaded) delDraft(loaded); bye(); } });
     };
     document.body.appendChild(b); document.body.style.paddingBottom = '64px';
   }
