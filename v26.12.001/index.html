@@ -554,8 +554,8 @@ return '<div class="card"><div class="ph">'+ico(p)+'<b id="ehtc-pn'+i+'">'+p+'</
 +'<div class="row" id="ehtc-crow'+i+'"><span id="ehtc-cl'+i+'">カオスOP</span><div class="pairs one">'+pair('p'+i+'c',CH[p])+'</div></div>'
 +'<div class="btm">'
 +(i===0?'<div class="row"><span>スキル<br>ルーン</span><div class="pair"><select id="ehtc-sk"></select>'+sel('sklv',DN(8),'Lv')+'</div></div>':'')
-+'<div class="row"><span>ルーン</span><div class="pairs one">'+pair('ru'+i,RU)+'</div></div>'
 +'<div class="row"><span>焼き入れ</span><div class="pairs one">'+pair('p'+i+'t',T)+'</div></div>'
++'<div class="row"><span>ルーン</span><div class="pairs one">'+pair('ru'+i,RU)+'</div></div>'
 +'<div class="row"><span>美徳</span><div class="pairs one">'+sel('p'+i+'b',sp('献身,正義,名誉,慈悲,霊性'),'なし')+'</div></div></div></div>'}).join('');
 $('sk').innerHTML=opt(SK,'なし');
 const RK=sp('B,A,S'),PSK={'猛烈な攻撃':[['攻撃力',10,20,30],['クリダメ',15,30,45]],'堅固な防御':[['体力',10,20,30],['被ダメ減少',5,10,15]],'輝く幸運':[['材料追加確率',50,75,100],['高級材料確率',10,30,50]]};
