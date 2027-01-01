@@ -51,7 +51,9 @@ font:15px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-s
 #ehtc .row{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 6px;align-items:start;margin-top:4px}
 #ehtc .row>span{font-size:12px;color:var(--ink);padding-top:9px}
 #ehtc .pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
-#ehtc .pair{display:grid;grid-template-columns:minmax(0,1fr) 5.6em;gap:3px}#ehtc .pair input{padding:6px 5px;text-align:center}#ehtc .pair input::placeholder{font-size:13px}
+#ehtc .pair{display:grid;grid-template-columns:minmax(0,1fr) 5.6em;gap:3px}#ehtc .pair input{padding:6px 5px;text-align:center}#ehtc .pair input::placeholder{font-size:13px}#ehtc .pair input[type=number]{appearance:textfield;-moz-appearance:textfield}#ehtc .pair input::-webkit-inner-spin-button,#ehtc .pair input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#ehtc .pair.dd{position:relative}#ehtc .pair.dd input{padding-right:20px}#ehtc .pair.dd::after{content:'';position:absolute;right:9px;top:50%;width:5px;height:5px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none;opacity:.75}
+#ehtc-nl{position:fixed;z-index:90;max-height:264px;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;border:1px solid #8a8f99;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:15px/1 sans-serif;padding:3px;user-select:none}#ehtc-nl div{padding:8px 6px;text-align:center;border-radius:5px;cursor:pointer}#ehtc-nl div:hover{background:#2563eb;color:#fff}#ehtc-nl .on{font-weight:800;box-shadow:inset 0 0 0 2px #2563eb}#ehtc-nl .mx{font-weight:800}
 #ehtc .one{grid-template-columns:minmax(0,1fr)}
 #ehtc .warn{color:var(--red);font-size:13px}
 #ehtc .ver{font-size:13px;font-weight:700;color:#7a55d0;background:var(--lv2);border-radius:99px;padding:2px 10px;vertical-align:middle;margin-left:6px}#ehtc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}#ehtc .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -536,7 +538,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const opt=(l,ph)=>'<option value="">'+(ph||'—')+'</option>'+l.map(x=>'<option>'+esc(x)+'</option>').join('');
 const sel=(id,l,ph)=>'<select id="ehtc-'+id+'">'+opt(l,ph)+'</select>';
 const num=id=>'<input id="ehtc-'+id+'" type="number" min="0" inputmode="numeric">';
-const pair=(id,l)=>'<div class="pair">'+sel(id+'o',l,'OP')+num(id+'v')+'</div>';
+const pair=(id,l)=>'<div class="pair">'+sel(id+'o',l,/[tc]$|^ru/.test(id)?'なし':'OP')+num(id+'v')+'</div>';
 // プルダウンは「上が最高」にそろえる
 const DN=(m,a)=>Array.from({length:m-(a||1)+1},(_,k)=>String(m-k)),UQL=(()=>{const l=UQ.map(u=>u[0]+'（'+u[1]+'）');l.filter(x=>x.startsWith('真・')).forEach(x=>{const a=l.indexOf(x),b=l.indexOf(x.slice(2));if(b>=0&&b<a){l.splice(a,1);l.splice(b,0,x)}});return l})();
 const TOP=[['name','名前','t'],['task','担当',TASK],['pers','性格',Object.keys(PERS)],['rar','レアリティ',sp('ULTIMATE,LEGENDARY,HEROIC,SUPERIOR,RARE,NORMAL')],['job','職業',Object.keys(SKD)],['j2','二次職',[]],['j3','三次職',[]],['j4','四次職',[]],['u1','ユニーク1',UQL],['u2','ユニーク2',UQL]];
@@ -555,7 +557,7 @@ return '<div class="card"><div class="ph">'+ico(p)+'<b id="ehtc-pn'+i+'">'+p+'</
 +'<div class="row"><span>ルーン</span><div class="pairs one">'+pair('ru'+i,RU)+'</div></div>'
 +'<div class="row"><span>焼き入れ</span><div class="pairs one">'+pair('p'+i+'t',T)+'</div></div>'
 +'<div class="row"><span>美徳</span><div class="pairs one">'+sel('p'+i+'b',sp('献身,正義,名誉,慈悲,霊性'),'なし')+'</div></div></div></div>'}).join('');
-$('sk').innerHTML=opt(SK,'スキル名');
+$('sk').innerHTML=opt(SK,'なし');
 const RK=sp('B,A,S'),PSK={'猛烈な攻撃':[['攻撃力',10,20,30],['クリダメ',15,30,45]],'堅固な防御':[['体力',10,20,30],['被ダメ減少',5,10,15]],'輝く幸運':[['材料追加確率',50,75,100],['高級材料確率',10,30,50]]};
 const PTR={'機敏な動き':['回避（ペット別枠）',5.75,20],'勇猛さ':['攻撃力',3.35,10],'強靭さ':['体力',4.4,12],'血の渇き':['吸血',5.5,15],'幸運の子':['材料追加確率',21.5,50],'忍耐力':['消耗量減少',8.6,20]};
 const SER=sp('聖なる結束,鋼鉄突撃隊,卑劣な狩人,堕落した呪い');
@@ -576,7 +578,7 @@ const WT={'バーサーカー':'グレイシャルソード,超越したベノ�
 const ILV=n=>/深淵/.test(n)?320:/ブレイズ|グレイシャル/.test(n)?300:/アレス|ヘリオス|アルテミス|ウラノス|ポセイドン/.test(n)?240.2:/超極/.test(n)?240.1:/真ベノム|真ダークネス/.test(n)?235:/カオス|混沌/.test(n)?230:/真/.test(n)?210.2:/ベノム|ダークネス/.test(n)?210.1:/太古|太初/.test(n)?200:100;
 const WSR=n=>/深淵|カオス|混沌|太古|太初/.test(n)?0:/ブレイズ|グレイシャル/.test(n)?1:/アレス|ヘリオス|アルテミス|ウラノス|ポセイドン|超極/.test(n)?2:/ベノム/.test(n)?3:/ダークネス/.test(n)?4:/真/.test(n)?5:6;
 const wlv=l=>l.map((x,k)=>[x,k]).sort((a,b)=>WSR(a[0])-WSR(b[0])||ILV(b[0])-ILV(a[0])||a[1]-b[1]).map(x=>x[0]);
-function jobUI(){const d=SKD[g('job')],c=JC[g('job')];{const J=['バーサーカー','パラディン','ソーサラー','レンジャー','ダークナイト'].indexOf(g('job'));fillSel('sk',J<0?SK:SK.slice(J*8,J*8+8),'スキル名')}fillSel('wp',wlv(WT[g('job')]?sp(WT[g('job')]):WP.map(x=>x[0])),'武器を選択');if(c){R.dataset.job=g('job');R.style.setProperty('--jc',c[0]);R.style.setProperty('--jc2',c[1]);R.style.setProperty('--jc3',c[2])}else{delete R.dataset.job}fillSel('j2',d?Object.keys(d.j2):[]);fillSel('j3',d?Object.keys(d.j3):[]);fillSel('j4',d?Object.keys(d.j4):[]);
+function jobUI(){const d=SKD[g('job')],c=JC[g('job')];{const J=['バーサーカー','パラディン','ソーサラー','レンジャー','ダークナイト'].indexOf(g('job'));fillSel('sk',J<0?SK:SK.slice(J*8,J*8+8),'なし')}fillSel('wp',wlv(WT[g('job')]?sp(WT[g('job')]):WP.map(x=>x[0])),'武器を選択');if(c){R.dataset.job=g('job');R.style.setProperty('--jc',c[0]);R.style.setProperty('--jc2',c[1]);R.style.setProperty('--jc3',c[2])}else{delete R.dataset.job}fillSel('j2',d?Object.keys(d.j2):[]);fillSel('j3',d?Object.keys(d.j3):[]);fillSel('j4',d?Object.keys(d.j4):[]);
  fillSel('t2',d?d.t2.map(x=>x[0]):[]);fillSel('t3',T3.map(x=>x[0]));fillSel('t5',T5.map(x=>x[0]));const f=d&&d.j4[g('j4')];fillSel('t7',f?f[2].map(x=>x[0]):[]);
  const r=(a,b,c,on)=>'<div class="'+(on===false?'off':'')+'"><span>'+a+'</span><b>'+esc(b)+'</b><i>'+esc(c)+'</i></div>',pick=(l,k)=>l.find(x=>x[0]===g(k));
  if(!d){$('skl').innerHTML='<div class="off"><span>—</span><b>職業を選んでください</b><i></i></div>';return}
@@ -628,7 +630,8 @@ const OPK=Object.keys(OPC).sort((x,y)=>y.length-x.length);
 const lcol=(p,l)=>{l=String(l).replace(/^固定OP：/,'').replace(/^特殊：/,'');const vk=Object.keys(VG).find(k=>l.startsWith(k)||l.startsWith('美徳強化-'+k));if(vk)return VG[vk][1];if(OPC[l])return OPC[l];const pk=Object.keys(PETC).find(k=>l.startsWith(k));if(pk)return PETC[pk];const k=OPK.find(k=>l.startsWith(k));return k?OPC[k]:null};
 const lspan=(p,l)=>{const c=lcol(p,l);const vk=p==='美徳'?Object.keys(VG).find(k=>String(l).startsWith(k)):null;return '<span>'+(p?esc(p)+'｜':'')+(c?'<i style="font-style:normal;color:'+c+';font-weight:700">'+(vk?VG[vk][0]+' ':'')+esc(l)+'</i>':esc(l))+'</span>'};
 const LS=(id,a,em)=>{$(id).innerHTML=a.length?a.map(([p,l,v])=>'<div'+(v===''?' class="z"':'')+'>'+lspan(p,l)+'<b>'+(v===''?'—':esc(v))+'</b></div>').join(''):'<div class="z"><span>'+em+'</span><b></b></div>'};
-function calc(){{const r=$('rar');if(r){if(r.value)r.dataset.r=r.value;else delete r.dataset.r}['j2','j3','j4'].forEach(k=>$(k).classList.toggle('on',!!g(k)))}LIM.forEach(([k,m])=>{const e=$(k);e.max=m;e.placeholder='0';e.title='最大'+m;if(e.value!==''&&+e.value>m)e.value=m});jobUI();const P=pcalc();const tot={},cnt={};ALL.concat(SUM).forEach(s=>tot[s]=0);const add=(o,v)=>{if(o)cnt[o]=(cnt[o]||0)+1;if(o&&v)tot[o]=(tot[o]||0)+v};
+function calc(){calc0();nlMark()}
+function calc0(){{const r=$('rar');if(r){if(r.value)r.dataset.r=r.value;else delete r.dataset.r}['j2','j3','j4'].forEach(k=>$(k).classList.toggle('on',!!g(k)))}LIM.forEach(([k,m])=>{const e=$(k);e.max=m;e.placeholder='0';e.title='最大'+m;if(e.value!==''&&+e.value>m)e.value=m});jobUI();const P=pcalc();const tot={},cnt={};ALL.concat(SUM).forEach(s=>tot[s]=0);const add=(o,v)=>{if(o)cnt[o]=(cnt[o]||0)+1;if(o&&v)tot[o]=(tot[o]||0)+v};
  const upart=v=>(UQ.find(x=>v&&v.startsWith(x[0]+'（'))||[])[1];if(g('u1')&&upart(g('u1'))===upart(g('u2')))$('u2').value='';
  [['u1','u2'],['u2','u1']].forEach(([a,b])=>{const bp=upart(g(b));[...$(a).options].forEach(o=>{o.disabled=!!o.value&&!!bp&&upart(o.value)===bp})});
  const us=[g('u1'),g('u2')].filter(Boolean).map(v=>(UQ.find(x=>v.startsWith(x[0]+'（'))||[])[1]);
@@ -644,7 +647,7 @@ function calc(){{const r=$('rar');if(r){if(r.value)r.dataset.r=r.value;else dele
   $('rl'+i).textContent=fx?'固定OP':'ランダム';$('cl'+i).textContent=fx&&fx[4]?'':'カオスOP';
   if(fx)fx.forEach((f,k)=>{const id=k<4?'p'+i+'r'+k:'p'+i+'c';(ALL.includes(f[0])?UQI:UQS).push([p,'固定OP：'+f[0],g(id+'v')])});[0,1,2,3,4].forEach(k=>{const id=k<4?'p'+i+'r'+k:'p'+i+'c';const u=!!(fx&&fx[k]&&!ALL.includes(fx[k][0]));[$(id+'o'),$(id+'v')].forEach(e=>e&&e.classList.toggle('uqop',u))});
   [0,1,2,3].forEach(k=>{const id='p'+i+'r'+k;setFx(id,fx&&fx[k]);$(id+'v').disabled=false;const pe=$(id+'o').parentElement;pe.hidden=!!(fx&&!fx[k]);if(fx&&!fx[k]){$(id+'o').value='';$(id+'v').value='';$(id+'o').disabled=true;$(id+'v').disabled=true}if(none){$(id+'o').disabled=true;$(id+'v').disabled=true}const o=g(id+'o');chk(id,fx&&fx[k]?fx[k][1]:mx('r',o,inf,i),fx&&fx[k]?(FXM[inf.key]||[])[k]:mn('r',o,inf,i));if(!none)add(o,n(id+'v'))});
-  const ci='p'+i+'c';if(i===1){const b4=g(ci+'o');fillSel(ci+'o',inf.fb?sp('体力,ボス類,霊長類'):CH['頭'],'OP');if(b4&&!g(ci+'o'))$(ci+'v').value=''}if(inf.fb){UQS.push([p,'固定：受けるダメージ減少',FBH[inf.key][1]+'%']);UQS.push([p,'固定：美徳のセットに必要な数-1（最低1個）','値なし'])}if(fx&&fx[4]){setFx(ci,fx[4]);chk(ci,fx[4][1],(FXM[inf.key]||[])[4]);add(g(ci+'o'),n(ci+'v'))}else{setFx(ci,null);['o','v'].forEach(s=>$(ci+s).disabled=!inf.ch||none);chk(ci,mx('c',g(ci+'o'),inf,i),mn('c',g(ci+'o'),inf,i));if(inf.ch&&!none)add(g(ci+'o'),n(ci+'v'))}
+  const ci='p'+i+'c';if(i===1){const b4=g(ci+'o');fillSel(ci+'o',inf.fb?sp('体力,ボス類,霊長類'):CH['頭'],'なし');if(b4&&!g(ci+'o'))$(ci+'v').value=''}if(inf.fb){UQS.push([p,'固定：受けるダメージ減少',FBH[inf.key][1]+'%']);UQS.push([p,'固定：美徳のセットに必要な数-1（最低1個）','値なし'])}if(fx&&fx[4]){setFx(ci,fx[4]);chk(ci,fx[4][1],(FXM[inf.key]||[])[4]);add(g(ci+'o'),n(ci+'v'))}else{setFx(ci,null);['o','v'].forEach(s=>$(ci+s).disabled=!inf.ch||none);chk(ci,mx('c',g(ci+'o'),inf,i),mn('c',g(ci+'o'),inf,i));if(inf.ch&&!none)add(g(ci+'o'),n(ci+'v'))}
   if(i>0){const ur=$('urow'+i),ux=inf.uq&&UX[inf.lab];ur.hidden=!ux;$('crow'+i).hidden=!!inf.uq;if(ux){const so=$('p'+i+'uo');if(so.value!==ux[0])so.innerHTML='<option>'+esc(ux[0])+'</option>';const ui='p'+i+'u';chk(ui,ux[2],ux[1]);let uqA='';const uv=n(ui+'v');
     if(uv){const L=inf.lab;if(L==='三位一体の指輪'&&uv>=1){const k=Math.min(3,uv)-1;uqA='攻撃速度・致命打率+'+[3,5,7][k]+'、全体攻撃力+'+[10,20,30][k];tot['攻撃速度']+=[3,5,7][k];tot['致命打率']+=[3,5,7][k];tot['全体攻撃力']+=[10,20,30][k]}
      if(/ブラッドフィスト/.test(L)&&uv>=1){const bv=(L==='真・ブラッドフィスト'?[170,200,250]:[120,150,200])[Math.min(3,uv)-1];tot['致命被害']+=bv;uqA='致命被害+'+bv}
@@ -685,12 +688,27 @@ const SKJ=['バーサーカー','パラディン','ソーサラー','レンジ�
 window.ehtcColorX=()=>{for(let i=0;i<8;i++){const e=$('p'+i+'b');if(!e)continue;const v=VC[e.value],on=v&&!e.disabled;e.style.color=on?v[1]:'';e.style.fontWeight=on?'800':'';e.style.boxShadow=on?'inset 0 0 0 2px '+v[1]:''}
  const k=$('sk'),c=skc(k.value),on=c&&!k.disabled;k.style.setProperty('color',on?c:'',on?'important':'');k.style.setProperty('box-shadow',on?'inset 0 0 0 2px '+c:'',on?'important':'');k.style.fontWeight=on?'800':'';[...k.options].forEach(o=>{const c2=skc(o.value);if(c2){o.style.color=c2;o.style.fontWeight='700'}})};
 R.addEventListener('input',calc);R.addEventListener('click',e=>{if(!R.classList.contains('nyan')||!e.clientX&&!e.clientY)return;const n=document.createElement('span'),w=['ニャ','にゃーん','ふみっ','ゴロゴロ','シャーッ','ぷにっ','にゃ？','カリカリ…'];n.className='ehtc-nya';n.setAttribute('aria-hidden','true');n.textContent=w[Math.floor(Math.random()*w.length)];n.style.left=e.clientX+'px';n.style.top=e.clientY+'px';n.style.setProperty('--r',(Math.random()*40-20)+'deg');document.body.appendChild(n);setTimeout(()=>n.remove(),1000)});
+/* OPの数値：打ち込みのほかに、最大値が上の一覧からも選べる */
+const nlClose=()=>{const o=document.getElementById('ehtc-nl');if(o)o.remove()};
+const nlOpen=e=>{const was=document.getElementById('ehtc-nl'),same=was&&was._e===e;nlClose();if(same||e.disabled||e.max==='')return;const hi=Math.floor(+e.max),lo=Math.max(1,Math.ceil(+e.min||1));if(!(hi>=lo))return;
+ const o=document.createElement('div');o.id='ehtc-nl';o._e=e;o.setAttribute('role','listbox');const rb=e.getBoundingClientRect(),so=e.parentElement.querySelector('select option:not(:disabled)'),cs=so?getComputedStyle(so):null,bg=cs&&!/,\s*0\)$|transparent/.test(cs.backgroundColor)?cs.backgroundColor:'#fff';o.style.background=bg;{const q=bg.match(/\d+/g);o.style.color=bg!=='#fff'&&q&&+q[0]+ +q[1]+ +q[2]<380?'#f1f1f1':'#222'}
+ const add=(v,t,c)=>{const d=document.createElement('div');d.textContent=t;d.dataset.v=v;d.className=c;d.setAttribute('role','option');o.appendChild(d)};for(let v=hi;v>=lo;v--)add(v,String(v),(v===hi?'mx ':'')+(e.value!==''&&+e.value===v?'on':''));add('','消す','');
+ const w=Math.max(76,rb.width);o.style.width=w+'px';o.style.left=Math.max(4,Math.min(innerWidth-w-4,rb.right-w))+'px';document.body.appendChild(o);const h=o.offsetHeight,dn=innerHeight-rb.bottom-6;if(dn>=h||dn>=rb.top-6){o.style.top=rb.bottom+3+'px';o.style.maxHeight=Math.min(264,dn)+'px'}else{o.style.bottom=innerHeight-rb.top+3+'px';o.style.maxHeight=Math.min(264,rb.top-6)+'px'}
+ const on=o.querySelector('.on');if(on)o.scrollTop=Math.max(0,on.offsetTop-90);o.addEventListener('mousedown',x=>x.preventDefault());
+ o.addEventListener('click',x=>{const d=x.target.closest('[data-v]');if(!d)return;e.value=d.dataset.v;nlClose();window.ehtcPick=1;try{e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}finally{window.ehtcPick=0}})};
+const nlTip=x=>{const e=x.target;if(x.button||!e.matches||!e.matches('.pair.dd input'))return null;return{e,tip:x.clientX>e.getBoundingClientRect().right-28,co:matchMedia('(pointer:coarse)').matches}};
+R.addEventListener('mousedown',x=>{const t=nlTip(x);if(t&&t.co&&t.tip)x.preventDefault()});R.addEventListener('click',x=>{const t=nlTip(x);if(t&&(!t.co||t.tip))nlOpen(t.e)});
+document.addEventListener('mousedown',x=>{const o=document.getElementById('ehtc-nl');if(o&&!o.contains(x.target)&&x.target!==o._e)nlClose()},true);
+document.addEventListener('keydown',()=>nlClose(),true);addEventListener('resize',nlClose);document.addEventListener('scroll',x=>{const o=document.getElementById('ehtc-nl');if(o&&x.target!==o)nlClose()},true);R.addEventListener('focusout',nlClose);
+const nlMark=()=>R.querySelectorAll('.pair').forEach(p=>{const e=p.querySelector('input[type=number]');p.classList.toggle('dd',!!e&&!e.disabled&&e.max!==''&&+e.max>=1)});
+/* OPを「なし」にしたら、残っている数字も消す */
+R.addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'&&t.value===''&&/^ehtc-(p\dr\do|p\d[ct]o|ru\do|sk)$/.test(t.id)){const v=document.getElementById(t.id==='ehtc-sk'?'ehtc-sklv':t.id.slice(0,-1)+'v');if(v)v.value=''}},true);
 R.addEventListener('change',e=>{const t=e.target;if(t.type==='number'&&t.max!==''&&+t.value>+t.max){t.value=t.max}if(t.type==='number'&&t.value!==''&&+t.value<+(t.min||0))t.value=t.min||0;calc()});
 /* トラ新聞：手で入力して攻撃速度が0.25に届いた瞬間、号外が飛んでくる（題名を5回クリックでも出る） */
 {let old=null,hand=-1e9,cool=-1e9,g=null,tm=0;const on=()=>R.isConnected&&R.classList.contains('tora');
 const shut=()=>{if(!g)return;const e=g;g=null;clearTimeout(tm);e.classList.add('x');setTimeout(()=>e.remove(),460)};
 const show=()=>{if(g)return;g=document.createElement('div');g.className='ehtc-gg';g.setAttribute('role','img');g.setAttribute('aria-label','号外：0.24秒 世界記録。なお上限は0.25秒');g.innerHTML='<i></i><span>（この号外はネタです。クリックで閉じます）</span>';const w=ms=>{clearTimeout(tm);tm=setTimeout(shut,ms)};g.onclick=shut;g.onmouseenter=()=>clearTimeout(tm);g.onmouseleave=()=>w(3000);document.body.appendChild(g);w(12000)};
-const h=e=>{if(e.isTrusted&&e.target.type!=='file'&&!/^ehtc-(theme|g)/.test(e.target.id||''))hand=performance.now()};R.addEventListener('input',h,true);R.addEventListener('change',h,true);
+const h=e=>{if((e.isTrusted||window.ehtcPick)&&e.target.type!=='file'&&!/^ehtc-(theme|g)/.test(e.target.id||''))hand=performance.now()};R.addEventListener('input',h,true);R.addEventListener('change',h,true);
 window.ehtcGogai=l=>{const n=performance.now();if(on()&&old!=null&&old>0&&l!=null&&l<=0&&n-hand<200&&n-cool>6e4){cool=n;show()}old=l};
 let c=0,t0=0;R.addEventListener('click',e=>{if(!on()||!e.target.closest('h2'))return;const t=Date.now();c=t-t0<1500?c+1:1;t0=t;if(c>=5){c=0;show()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});new MutationObserver(()=>{if(!on())shut()}).observe(R,{attributes:true,attributeFilter:['class']})}

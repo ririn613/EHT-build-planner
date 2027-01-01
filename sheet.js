@@ -333,7 +333,39 @@ window.ehtView = function () {
   let loaded = '', quietUntil = 0, gen = 0, edits = 0, savedAt = 0;
   const dirty = () => edits !== savedAt;
   // 保存していない変更があるときは、画面の中身を入れ替える前に確認する
-  function guard(what, go) { if (!dirty()) return go(); ask('まだ保存していない変更があります。保存せずに' + what + 'か？', go, '保存せずに読み込む'); }
+  function guard(what, go) { if (!dirty()) return go(); ask('まだ保存していない変更があります。保存せずに' + what + 'か？', () => { if (loaded) delDraft(loaded); go(); }, '保存せずに読み込む'); }
+  // 保存せずに閉じたときの控え。このブラウザにだけ残し、次に同じハンターを開いたとき「続きから始めますか？」と聞く（勝手には戻さない）
+  const DK = 'ehts-hikae:'; let dt = 0;
+  const same = (a, b) => { const c = o => JSON.stringify(Object.keys(o).filter(k => o[k] != null && String(o[k]) !== '').sort().map(k => [k, String(o[k])])); return c(a) === c(b); };
+  const getDraft = t => { try { return JSON.parse(localStorage.getItem(DK + t) || 'null'); } catch (x) { return null; } };
+  const delDraft = t => { try { localStorage.removeItem(DK + t); } catch (x) { } };
+  let base = '';
+  function putDraft() { clearTimeout(dt); const t = loaded; if (!t || !dirty() || window.EHT_REBUILD) return; dt = setTimeout(() => { if (t !== loaded || !dirty()) return; try { localStorage.setItem(DK + t, JSON.stringify({ b: base, d: EHTC.get() })); } catch (x) { } }, 250); }
+  function offer(t) {
+    const w = getDraft(t); if (!w || !w.d || w.b !== base) return;
+    let o = {}; try { o = base ? JSON.parse(base) : {}; } catch (x) { }
+    if (same(w.d, o)) return delDraft(t);
+    ask('「' + t + '」には、保存せずに閉じた変更が残っています。続きから始めますか？', () => {
+      quietUntil = Date.now() + 1500;
+      if (!loadSafe(w.d)) EHTC.alert('一部が戻せませんでした。内容を確かめてから保存してください');
+      edits++; stat('保存していない変更があります', '#b45309'); putDraft();
+    }, '続きから始める', { no: '変更を捨てる', onNo: () => delDraft(t) });
+  }
+  // 閉じる：保存していない変更があれば、保存するか聞く
+  function closeBtn() {
+    const H = window.google && google.script && google.script.host; if (!H || !H.close) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'gs-close'; b.textContent = '閉じる';
+    b.style.cssText = 'position:fixed;right:14px;bottom:12px;z-index:80;padding:10px 20px;border-radius:999px;border:2px solid #fff;background:#334155;color:#fff;font:700 15px/1.2 sans-serif;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.35)';
+    const bye = () => { savedAt = edits; clearTimeout(dt); H.close(); };
+    b.onclick = () => {
+      if (window.EHT_REBUILD) return EHTC.alert('作り直しの途中です。終わってから閉じてください');
+      if (!dirty()) return bye();
+      ask('保存していない変更があります。' + (loaded ? '「' + $g('gtab').value + '」に' : '') + '保存しますか？', () => manualSave(bye), '保存して閉じる', { no: 'キャンセル', mid: '保存せずに閉じる', onMid: () => { if (loaded) delDraft(loaded); bye(); } });
+    };
+    document.body.appendChild(b); document.body.style.paddingBottom = '64px';
+  }
+  // ブラウザのタブごと閉じるときは、ブラウザの確認を出す
+  window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
   function busy(b) { ['gload', 'gsave'].forEach(k => { const e = $g(k); if (e) e.disabled = b; }); }
   function fillTabs(list, sel) {
     const e = $g('gtab');
@@ -384,33 +416,34 @@ window.ehtView = function () {
       busy(false);
       let o = {}; try { o = j ? JSON.parse(j) : {}; } catch (x) { }
       quietUntil = Date.now() + 1500;
-      const okLoad = loadSafe(o); loaded = okLoad ? t : ''; savedAt = edits;
+      const okLoad = loadSafe(o); loaded = okLoad ? t : ''; base = j || ''; savedAt = edits;
       if (!okLoad) EHTC.alert('「' + t + '」の一部が読み込めませんでした。このまま保存すると、読み込めなかった部分が消えます。'); stat('「' + t + '」を表示中');
       if (first) first.ok();
       if (!quiet) EHTC.alert('「' + t + '」を読み込みました');
       if (then) setTimeout(then, 400);
+      if (loaded && !window.EHT_REBUILD) offer(t);
     }).withFailureHandler(er => { if (first) return first.bad(); busy(false); stat(''); EHTC.alert('読み込めませんでした：' + er.message); }).getData(t);
   }
   function save(t, done, fail) {
     const st = EHTC.get();
-    const row = summaryRow();
+    const row = summaryRow(), js = JSON.stringify(st);
     const view = window.ehtView();
     const my = gen, at = edits;
     stat('保存中…');
     run().withSuccessHandler(nt => {
       // 保存中に別のタブやファイルを読み込んでいたら、保存先は変えない
-      if (my === gen) { loaded = nt; savedAt = at; if (dirty()) stat('保存していない変更があります', '#b45309'); else stat('「' + nt + '」に保存しました', '#15803d'); if (nt !== t) tabs(nt); }
+      if (my === gen) { delDraft(t); delDraft(nt); base = js; loaded = nt; savedAt = at; if (dirty()) putDraft(); if (dirty()) stat('保存していない変更があります', '#b45309'); else stat('「' + nt + '」に保存しました', '#15803d'); if (nt !== t) tabs(nt); }
       else if (nt !== t) tabs(loaded || $g('gtab').value);
       if (done) done(nt);
     }).withFailureHandler(er => {
       stat('保存できませんでした', '#dc2626');
       if (fail) fail(er); else EHTC.alert('保存できませんでした：' + er.message);
-    }).saveData(t, JSON.stringify(st), row, view);
+    }).saveData(t, js, row, view);
   }
   // 手で保存：読み込んだタブ以外に保存するときだけ上書きを確認
-  function manualSave() {
+  function manualSave(after) {
     const t = $g('gtab').value; if (!t) return;
-    const go = () => { busy(true); save(t, nt => { busy(false); EHTC.alert('「' + nt + '」に保存しました'); }, er => { busy(false); EHTC.alert('保存できませんでした：' + er.message); }); };
+    const go = () => { busy(true); save(t, nt => { busy(false); if (after) after(); else EHTC.alert('「' + nt + '」に保存しました'); }, er => { busy(false); EHTC.alert('保存できませんでした：' + er.message); }); };
     if (t === loaded) return go();
     busy(true);
     run().withSuccessHandler(j => { busy(false); if (j) ask('「' + t + '」を上書きしますか？', go); else go(); })
@@ -427,7 +460,7 @@ window.ehtView = function () {
     }
     if (Date.now() < quietUntil || window.EHT_REBUILD) return;
     if (e.target && /^ehtc-(g|theme)/.test(e.target.id || '')) return;
-    edits++; stat('保存していない変更があります', '#b45309');
+    edits++; stat('保存していない変更があります', '#b45309'); putDraft();
   };
   host.addEventListener('change', onEdit, true);
   host.addEventListener('input', onEdit, true);
@@ -440,7 +473,8 @@ window.ehtView = function () {
     guard('ファイルを読み込みます', () => { pass = true; try { $g('imp').click(); } finally { pass = false; } });
   }, true);
 
-  function ask(msg, ok, yes) {
+  function ask(msg, ok, yes, opt) {
+    opt = opt || {};
     let o = document.getElementById('gs-ask');
     if (!o) {
       o = document.createElement('div'); o.id = 'gs-ask';
@@ -450,7 +484,12 @@ window.ehtView = function () {
     }
     document.getElementById('gs-yes').textContent = yes || '上書きする';
     document.getElementById('gs-askm').textContent = msg; o.style.display = 'flex';
-    document.getElementById('gs-no').onclick = () => { o.style.display = 'none'; };
+    const no = document.getElementById('gs-no'); no.textContent = opt.no || 'キャンセル';
+    no.onclick = () => { o.style.display = 'none'; if (opt.onNo) opt.onNo(); };
+    let md = document.getElementById('gs-mid');
+    if (!md) { md = no.cloneNode(false); md.id = 'gs-mid'; no.after(md); }
+    md.textContent = opt.mid || ''; md.style.display = opt.mid ? '' : 'none';
+    md.onclick = () => { o.style.display = 'none'; if (opt.onMid) opt.onMid(); };
     document.getElementById('gs-yes').onclick = () => { o.style.display = 'none'; ok(); };
   }
 
@@ -474,6 +513,7 @@ window.ehtView = function () {
   }
 
   $g('gload').addEventListener('click', () => guard('「' + $g('gtab').value + '」を読み込みます', () => load($g('gtab').value, false)));
-  $g('gsave').addEventListener('click', manualSave);
+  $g('gsave').addEventListener('click', () => manualSave());
+  closeBtn();
   begin();
 })();
