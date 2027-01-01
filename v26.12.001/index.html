@@ -550,13 +550,13 @@ $('top').innerHTML=TOP.map(fld).join('');
 $('tree').innerHTML=[['t2','2段目（一次職の強化）',[]],['t3','3段目',[]],['t5','5段目',[]],['t7','7段目（四次職の強化）',[]]].map(fld).join('');
 $('parts').innerHTML=PARTS.map((p,i)=>{const EN={'頭':'兜','胴':'鎧','手':'グローブ','足':'すね当て','腰':'ベルト','首':'ネックレス','指':'指輪'}[p];const ro=(v,t)=>'<option value="'+v+'">'+esc(t)+'</option>';const rk=i===0?'':'<select id="ehtc-rk'+i+'"><option value="">'+(/首|指|腰/.test(p)?'アクセサリー':'防具')+'を選択</option>'+(i===1?ro('アビス','深淵の'+EN)+ro('カオス','カオスの'+EN)+ro('太古','太古の'+EN)+['赤い王冠','青い王冠','戦場の赤いサークレット','戦場の青いサークレット'].map(x=>ro(x,x)).join('')+['セラフィムの輪','ラファエルの兜','ウリエルの輪','ガブリエルの輪'].map(x=>ro(x,x)).join(''):ro('アビス','深淵の'+EN)+ro('カオス','カオスの'+EN)+ro('太古','太古の'+EN))+'</select>';
 return '<div class="card"><div class="ph">'+ico(p)+'<b id="ehtc-pn'+i+'">'+p+'</b><span class="tag" id="ehtc-ut'+i+'" hidden></span></div>'
-+'<div class="row"><span>装備</span>'+(i===0?sel('wp',WP.map(w=>w[0]),'武器を選択'):rk)+'</div>'+'<div class="row"><span>品質</span>'+sel('p'+i+'q',sp('最上級,上級,中級,下級,最下級'),'品質を選択')+'</div>'+(i>0?'<div class="row" id="ehtc-urow'+i+'" hidden><span>固有</span><div class="pairs one"><div class="pair"><select id="ehtc-p'+i+'uo" class="fx" disabled></select><input id="ehtc-p'+i+'uv" type="number" min="0" inputmode="numeric" placeholder="0"></div></div></div>':'')+'<div class="row"><span id="ehtc-rl'+i+'">ランダム</span><div class="pairs one">'+[0,1,2,3].map(k=>pair('p'+i+'r'+k,i===0?W:A)).join('')+'</div></div>'
++'<div class="row"><span>装備</span>'+(i===0?sel('wp',WP.map(w=>w[0]),'武器を選択'):rk)+'</div>'+'<div class="row"><span>品質</span>'+sel('p'+i+'q',sp('最上級,上級,中級,下級,最下級'),'品質を選択')+'</div>'+'<div class="row"><span>美徳</span><div class="pairs one">'+sel('p'+i+'b',sp('献身,正義,名誉,慈悲,霊性'),'なし')+'</div></div>'+(i>0?'<div class="row" id="ehtc-urow'+i+'" hidden><span>固有</span><div class="pairs one"><div class="pair"><select id="ehtc-p'+i+'uo" class="fx" disabled></select><input id="ehtc-p'+i+'uv" type="number" min="0" inputmode="numeric" placeholder="0"></div></div></div>':'')+'<div class="row"><span id="ehtc-rl'+i+'">ランダム</span><div class="pairs one">'+[0,1,2,3].map(k=>pair('p'+i+'r'+k,i===0?W:A)).join('')+'</div></div>'
 +'<div class="row" id="ehtc-crow'+i+'"><span id="ehtc-cl'+i+'">カオスOP</span><div class="pairs one">'+pair('p'+i+'c',CH[p])+'</div></div>'
 +'<div class="btm">'
-+(i===0?'<div class="row"><span>スキル<br>ルーン</span><div class="pair"><select id="ehtc-sk"></select>'+sel('sklv',DN(8),'Lv')+'</div></div>':'')
 +'<div class="row"><span>焼き入れ</span><div class="pairs one">'+pair('p'+i+'t',T)+'</div></div>'
 +'<div class="row"><span>ルーン</span><div class="pairs one">'+pair('ru'+i,RU)+'</div></div>'
-+'<div class="row"><span>美徳</span><div class="pairs one">'+sel('p'+i+'b',sp('献身,正義,名誉,慈悲,霊性'),'なし')+'</div></div></div></div>'}).join('');
++(i===0?'<div class="row"><span>スキル<br>ルーン</span><div class="pair"><select id="ehtc-sk"></select>'+sel('sklv',DN(8),'Lv')+'</div></div>':'<div class="row skp" hidden aria-hidden="true"></div>')
++'</div></div>'}).join('');
 $('sk').innerHTML=opt(SK,'なし');
 const RK=sp('B,A,S'),PSK={'猛烈な攻撃':[['攻撃力',10,20,30],['クリダメ',15,30,45]],'堅固な防御':[['体力',10,20,30],['被ダメ減少',5,10,15]],'輝く幸運':[['材料追加確率',50,75,100],['高級材料確率',10,30,50]]};
 const PTR={'機敏な動き':['回避（ペット別枠）',5.75,20],'勇猛さ':['攻撃力',3.35,10],'強靭さ':['体力',4.4,12],'血の渇き':['吸血',5.5,15],'幸運の子':['材料追加確率',21.5,50],'忍耐力':['消耗量減少',8.6,20]};
@@ -630,7 +630,7 @@ const OPK=Object.keys(OPC).sort((x,y)=>y.length-x.length);
 const lcol=(p,l)=>{l=String(l).replace(/^固定OP：/,'').replace(/^特殊：/,'');const vk=Object.keys(VG).find(k=>l.startsWith(k)||l.startsWith('美徳強化-'+k));if(vk)return VG[vk][1];if(OPC[l])return OPC[l];const pk=Object.keys(PETC).find(k=>l.startsWith(k));if(pk)return PETC[pk];const k=OPK.find(k=>l.startsWith(k));return k?OPC[k]:null};
 const lspan=(p,l)=>{const c=lcol(p,l);const vk=p==='美徳'?Object.keys(VG).find(k=>String(l).startsWith(k)):null;return '<span>'+(p?esc(p)+'｜':'')+(c?'<i style="font-style:normal;color:'+c+';font-weight:700">'+(vk?VG[vk][0]+' ':'')+esc(l)+'</i>':esc(l))+'</span>'};
 const LS=(id,a,em)=>{$(id).innerHTML=a.length?a.map(([p,l,v])=>'<div'+(v===''?' class="z"':'')+'>'+lspan(p,l)+'<b>'+(v===''?'—':esc(v))+'</b></div>').join(''):'<div class="z"><span>'+em+'</span><b></b></div>'};
-function calc(){calc0();nlMark()}
+function calc(){calc0();nlMark();skAl()}
 function calc0(){{const r=$('rar');if(r){if(r.value)r.dataset.r=r.value;else delete r.dataset.r}['j2','j3','j4'].forEach(k=>$(k).classList.toggle('on',!!g(k)))}LIM.forEach(([k,m])=>{const e=$(k);e.max=m;e.placeholder='0';e.title='最大'+m;if(e.value!==''&&+e.value>m)e.value=m});jobUI();const P=pcalc();const tot={},cnt={};ALL.concat(SUM).forEach(s=>tot[s]=0);const add=(o,v)=>{if(o)cnt[o]=(cnt[o]||0)+1;if(o&&v)tot[o]=(tot[o]||0)+v};
  const upart=v=>(UQ.find(x=>v&&v.startsWith(x[0]+'（'))||[])[1];if(g('u1')&&upart(g('u1'))===upart(g('u2')))$('u2').value='';
  [['u1','u2'],['u2','u1']].forEach(([a,b])=>{const bp=upart(g(b));[...$(a).options].forEach(o=>{o.disabled=!!o.value&&!!bp&&upart(o.value)===bp})});
@@ -700,6 +700,7 @@ const nlTip=x=>{const e=x.target;if(x.button||!e.matches||!e.matches('.pair.dd i
 R.addEventListener('mousedown',x=>{const t=nlTip(x);if(t&&t.co&&t.tip)x.preventDefault()});R.addEventListener('click',x=>{const t=nlTip(x);if(t&&(!t.co||t.tip))nlOpen(t.e)});
 document.addEventListener('mousedown',x=>{const o=document.getElementById('ehtc-nl');if(o&&!o.contains(x.target)&&x.target!==o._e)nlClose()},true);
 document.addEventListener('keydown',()=>nlClose(),true);addEventListener('resize',nlClose);document.addEventListener('scroll',x=>{const o=document.getElementById('ehtc-nl');if(o&&x.target!==o)nlClose()},true);R.addEventListener('focusout',nlClose);
+const skAl=()=>{const c=[...$('parts').children],w=c[0];if(!w||!w.offsetParent)return;const k=$('sk').closest('.row'),h=k.offsetHeight;c.slice(1).forEach(x=>{const s=x.querySelector('.skp');if(!s)return;const on=Math.abs(x.offsetTop-w.offsetTop)<4;s.hidden=!on;s.style.height=on?h+'px':''})};addEventListener('resize',skAl);setTimeout(skAl,0);new MutationObserver(()=>setTimeout(skAl,60)).observe(R,{attributes:true,attributeFilter:['class']});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(skAl);
 const nlMark=()=>R.querySelectorAll('.pair').forEach(p=>{const e=p.querySelector('input[type=number]');p.classList.toggle('dd',!!e&&!e.disabled&&e.max!==''&&+e.max>=1)});
 /* OPを「なし」にしたら、残っている数字も消す */
 R.addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'&&t.value===''&&/^ehtc-(p\dr\do|p\d[ct]o|ru\do|sk)$/.test(t.id)){const v=document.getElementById(t.id==='ehtc-sk'?'ehtc-sklv':t.id.slice(0,-1)+'v');if(v)v.value=''}},true);
