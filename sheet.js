@@ -323,6 +323,7 @@ window.ehtView = function () {
 
   // 読み込んだ内容が全部画面に入ったか確かめる（入っていなければもう一度読み込む）
   function loadSafe(o) {
+    Object.keys(o).forEach(k => { if (o[k] === 'デヴァウア発動率') o[k] = 'デヴァウアー発動率'; }); // 前の表記で保存されたデータ
     const ok = () => { const s = EHTC.get(); return Object.keys(o).every(k => String(s[k] == null ? '' : s[k]) === String(o[k])); };
     for (let i = 0; i < 3; i++) { EHTC.load(o); if (ok()) return true; }
     return false;
