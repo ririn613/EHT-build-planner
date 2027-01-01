@@ -605,8 +605,8 @@ function info(i){const p=PARTS[i];
   return{lab:c==='WB'?'WB武器':c==='T'?'チャンピオン武器':'チャレンジャー武器',cls:'固定',ch:false,key:w[0]}}
  for(const k of['u1','u2']){const v=g(k);if(v){const u=UQ.find(x=>v.startsWith(x[0]+'（'));if(u&&u[1]===p)return{lab:u[0],cls:u[2],ch:false,uq:1}}}
  const r=rkv(i);return{lab:r,cls:r==='カオス'?'カオス':r==='アビス'?'アビス':r==='太古'?'太古':r?'固定':null,ch:!/王冠|サークレット|太古|ウリエル|ガブリエル/.test(r),key:r,lvl:FBH[r]?FBH[r][0]:null,fb:!!FBH[r]}}
-// 焼き入れの等級：チャレンジャー武器・王冠・サークレットはSSS級（ゲーム内で確認 2027-01-02）
-const tSSS=inf=>(inf.lvl||inf.cls)==='カオス'||inf.lab==='チャレンジャー武器'||/王冠|サークレット/.test(inf.key||'');
+// 焼き入れの等級：L級は深淵（アビス）・【アビス】のユニーク・セラフィムの輪だけ。王冠・チャレンジャー武器・WB武器などはSSS級（ゲーム内で確認 2027-01-02）
+const tSSS=inf=>(inf.lvl||inf.cls)!=='アビス';
 function mx(kind,op,inf,p){if(!op)return null;if(kind==='ru')return MX[op]?MX[op][2]:null;if(kind==='t'){return MX[op]?MX[op][tSSS(inf)?1:0]:null}const c=(inf.lvl||inf.cls)==='カオス'?1:0;
  if(kind==='r'&&inf.cls==='太古')return MX[op]?MX[op][3]:null;
  if(kind==='r'&&inf.cls==='固定'&&inf.key&&FX[inf.key]&&FX[inf.key][op]!=null)return FX[inf.key][op];
