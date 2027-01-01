@@ -218,7 +218,7 @@ window.ehtView = function () {
   list('焼き入れのまとめ', [['通常OPの合計に加算していない', 'tms'], ['通常OPの合計に加算している', 'tmi']]);
 
   // ── 通常OPの合計 ──
-  heading('通常OPの合計', 'ランダム・固定・カオスOP・焼き入れ・ルーン・ペットを含む');
+  heading('通常OPの合計', 'ランダムOP・固定OP・カオスOP・焼き入れ・ルーン・ペットを含む');
   const all = $('all') ? [...$('all').children] : [];
   r0 = rows.length; spacer(6);
   for (let i = 0; i < all.length; i += 3) {
