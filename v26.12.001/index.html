@@ -537,9 +537,11 @@ const opt=(l,ph)=>'<option value="">'+(ph||'—')+'</option>'+l.map(x=>'<option>
 const sel=(id,l,ph)=>'<select id="ehtc-'+id+'">'+opt(l,ph)+'</select>';
 const num=id=>'<input id="ehtc-'+id+'" type="number" min="0" inputmode="numeric">';
 const pair=(id,l)=>'<div class="pair">'+sel(id+'o',l,'OP')+num(id+'v')+'</div>';
-const TOP=[['name','名前','t'],['task','担当',TASK],['pers','性格',Object.keys(PERS)],['rar','レアリティ',sp('NORMAL,RARE,SUPERIOR,HEROIC,LEGENDARY,ULTIMATE')],['job','職業',Object.keys(SKD)],['j2','二次職',[]],['j3','三次職',[]],['j4','四次職',[]],['u1','ユニーク1',UQ.map(u=>u[0]+'（'+u[1]+'）')],['u2','ユニーク2',UQ.map(u=>u[0]+'（'+u[1]+'）')]];
-const BUF=[['stat','ステータス色（最大30）',['なし（0）','青（+10）','赤（+20）','紫（+30）']],['hiho','秘宝 %（最大10）','n'],['rengo','連合バフ %（最大5）','n']];
-const TRT=[['qk','クイックン（攻撃速度）',['Lv1（×1.1）','Lv2（×1.2）','Lv3（×1.3）','Lv4（×1.4）','Lv5（×1.5）']],['tr_da','ダブルアタック',['Lv1','Lv2','Lv3','Lv4','Lv5']],['tr_cu','カーズ',['Lv1','Lv2','Lv3','Lv4','Lv5']],['tr_st','ストーンスキン',['Lv1','Lv2','Lv3','Lv4','Lv5']],['tr_pe','ペネトレーション',['Lv1','Lv2','Lv3','Lv4','Lv5']],['tr_vi','バイタル',['Lv1','Lv2','Lv3','Lv4','Lv5']],['tr_si','第六感',['Lv1','Lv2','Lv3','Lv4','Lv5']],['tr_fi','ファインディング',['Lv1','Lv2','Lv3','Lv4','Lv5']],['tr_ri','リッチ',['Lv1','Lv2','Lv3','Lv4','Lv5']],['tr_wi','ウィズダム',['Lv1','Lv2','Lv3','Lv4','Lv5']]]; const jsel='<select id="ehtc-job"><option value="">—</option>'+JG.map(g=>'<optgroup label="'+g[0]+' 3次職">'+sp(g[1]).map(x=>'<option>'+x+'</option>').join('')+'</optgroup><optgroup label="'+g[0]+' 4次職">'+sp(g[2]).map(x=>'<option>'+x+'</option>').join('')+'</optgroup>').join('')+'</select>';
+// プルダウンは「上が最高」にそろえる
+const DN=(m,a)=>Array.from({length:m-(a||1)+1},(_,k)=>String(m-k)),UQL=(()=>{const l=UQ.map(u=>u[0]+'（'+u[1]+'）');l.filter(x=>x.startsWith('真・')).forEach(x=>{const a=l.indexOf(x),b=l.indexOf(x.slice(2));if(b>=0&&b<a){l.splice(a,1);l.splice(b,0,x)}});return l})();
+const TOP=[['name','名前','t'],['task','担当',TASK],['pers','性格',Object.keys(PERS)],['rar','レアリティ',sp('ULTIMATE,LEGENDARY,HEROIC,SUPERIOR,RARE,NORMAL')],['job','職業',Object.keys(SKD)],['j2','二次職',[]],['j3','三次職',[]],['j4','四次職',[]],['u1','ユニーク1',UQL],['u2','ユニーク2',UQL]];
+const BUF=[['stat','ステータス色（最大30）',['紫（+30）','赤（+20）','青（+10）','なし（0）']],['hiho','秘宝 %（最大10）',DN(10)],['rengo','連合バフ %（最大5）',DN(5)]];
+const TRT=[['qk','クイックン（攻撃速度）',['Lv5（×1.5）','Lv4（×1.4）','Lv3（×1.3）','Lv2（×1.2）','Lv1（×1.1）']],['tr_da','ダブルアタック',['Lv5','Lv4','Lv3','Lv2','Lv1']],['tr_cu','カーズ',['Lv5','Lv4','Lv3','Lv2','Lv1']],['tr_st','ストーンスキン',['Lv5','Lv4','Lv3','Lv2','Lv1']],['tr_pe','ペネトレーション',['Lv5','Lv4','Lv3','Lv2','Lv1']],['tr_vi','バイタル',['Lv5','Lv4','Lv3','Lv2','Lv1']],['tr_si','第六感',['Lv5','Lv4','Lv3','Lv2','Lv1']],['tr_fi','ファインディング',['Lv5','Lv4','Lv3','Lv2','Lv1']],['tr_ri','リッチ',['Lv5','Lv4','Lv3','Lv2','Lv1']],['tr_wi','ウィズダム',['Lv5','Lv4','Lv3','Lv2','Lv1']]]; const jsel='<select id="ehtc-job"><option value="">—</option>'+JG.map(g=>'<optgroup label="'+g[0]+' 3次職">'+sp(g[1]).map(x=>'<option>'+x+'</option>').join('')+'</optgroup><optgroup label="'+g[0]+' 4次職">'+sp(g[2]).map(x=>'<option>'+x+'</option>').join('')+'</optgroup>').join('')+'</select>';
 const fld=([k,l,t])=>'<div><label for="ehtc-'+k+'">'+l+'</label>'+(t==='t'?'<input id="ehtc-'+k+'">':t==='n'?num(k):t==='j'?jsel:sel(k,t))+'</div>';
 $('buf').innerHTML=BUF.map(fld).join('')+'<div><label>クイックン（ハンター特性で選びます）</label><input id="ehtc-qkv" readonly tabindex="-1" value="なし" style="background:var(--qkbg,#f3f4f6);cursor:default"></div>'; $('trait').innerHTML=TRT.map(fld).join('');
 $('top').innerHTML=TOP.map(fld).join('');
@@ -549,7 +551,7 @@ return '<div class="card"><div class="ph">'+ico(p)+'<b id="ehtc-pn'+i+'">'+p+'</
 +'<div class="row"><span>装備</span>'+(i===0?sel('wp',WP.map(w=>w[0]),'武器を選択'):rk)+'</div>'+'<div class="row"><span>品質</span>'+sel('p'+i+'q',sp('最上級,上級,中級,下級,最下級'),'品質を選択')+'</div>'+(i>0?'<div class="row" id="ehtc-urow'+i+'" hidden><span>固有</span><div class="pairs one"><div class="pair"><select id="ehtc-p'+i+'uo" class="fx" disabled></select><input id="ehtc-p'+i+'uv" type="number" min="0" inputmode="numeric" placeholder="0"></div></div></div>':'')+'<div class="row"><span id="ehtc-rl'+i+'">ランダム</span><div class="pairs one">'+[0,1,2,3].map(k=>pair('p'+i+'r'+k,i===0?W:A)).join('')+'</div></div>'
 +'<div class="row" id="ehtc-crow'+i+'"><span id="ehtc-cl'+i+'">カオスOP</span><div class="pairs one">'+pair('p'+i+'c',CH[p])+'</div></div>'
 +'<div class="btm">'
-+(i===0?'<div class="row"><span>スキル<br>ルーン</span><div class="pair"><select id="ehtc-sk"></select><input id="ehtc-sklv" type="number" min="0" inputmode="numeric" placeholder="0"></div></div>':'')
++(i===0?'<div class="row"><span>スキル<br>ルーン</span><div class="pair"><select id="ehtc-sk"></select>'+sel('sklv',DN(8),'Lv')+'</div></div>':'')
 +'<div class="row"><span>ルーン</span><div class="pairs one">'+pair('ru'+i,RU)+'</div></div>'
 +'<div class="row"><span>焼き入れ</span><div class="pairs one">'+pair('p'+i+'t',T)+'</div></div>'
 +'<div class="row"><span>美徳</span><div class="pairs one">'+sel('p'+i+'b',sp('献身,正義,名誉,慈悲,霊性'),'なし')+'</div></div></div></div>'}).join('');
@@ -561,8 +563,8 @@ const PEQ=[['蹄鉄',[['移動速度',0,[5,10,15],[0.25,0.5,0.75]],['攻撃速�
 ['鞍',[['被ダメ減少',0,[1,2,3],[0.05,0.1,0.15]],['防御力',5,[12,18,24]],['被ダメ減少',10,[1,2,3]],['特殊',15],['体力',20,[12,18,24]]],['周辺の味方の防御力+20%','行動不能でない時、防御力+30%','減速状態の敵から受けるダメージ15%減','防御無視効果を持つ攻撃のダメージ+10%']],
 ['手綱',[['攻撃力',0,[2,4,6],[0.1,0.2,0.3]],['クリダメ',5,[20,30,40]],['攻撃力',10,[2,4,6]],['特殊',15],['全種族ダメージ',20,[20,30,40]]],['周辺の味方の攻撃力+10%','行動不能でない時、攻撃力+10%','一般攻撃時25%で3秒間、敵の攻撃速度50%減','敵の被ダメージ増加（状態異常）の効果+20%']]];
 const ENH=Array.from({length:21},(_,k)=>'+'+(20-k));
-$('pet').innerHTML=[['pr','ペットのランク',RK],['ps','スキル',Object.keys(PSK)],['psl','スキルLv（星）',sp('1,2,3,4,5')],['pt','特性',Object.keys(PTR)],['ptl','特性Lv（1〜20）','n']].map(fld).join('');
-$('peq').innerHTML=PEQ.map((q,i)=>'<div class="card"><div class="ph">'+ico(q[0])+'<b>'+q[0]+'</b></div><div class="grid g3">'+sel('q'+i+'s',SER,'シリーズ')+sel('q'+i+'r',RK,'ランク')+sel('q'+i+'e',ENH,'強化')+'</div><div class="eqo" id="ehtc-q'+i+'o"></div></div>').join('');
+$('pet').innerHTML=[['pr','ペットのランク',RK.slice().reverse()],['ps','スキル',Object.keys(PSK)],['psl','スキルLv（星）',DN(5)],['pt','特性',Object.keys(PTR)],['ptl','特性Lv（1〜20）',DN(20)]].map(fld).join('');
+$('peq').innerHTML=PEQ.map((q,i)=>'<div class="card"><div class="ph">'+ico(q[0])+'<b>'+q[0]+'</b></div><div class="grid g3">'+sel('q'+i+'s',SER,'シリーズ')+sel('q'+i+'r',RK.slice().reverse(),'ランク')+sel('q'+i+'e',ENH,'強化')+'</div><div class="eqo" id="ehtc-q'+i+'o"></div></div>').join('');
 const F=[...R.querySelectorAll('input,select,textarea')].filter(e=>e.id&&e.id!=='ehtc-theme'&&e.id!=='ehtc-file'&&e.id!=='ehtc-qkv');
 const g=k=>{const e=$(k);return e?e.value:''},n=k=>+g(k)||0;
 let state={};
@@ -593,7 +595,7 @@ function jobUI(){const d=SKD[g('job')],c=JC[g('job')];{const J=['バーサーカ
  h.push(tr('6段目',j3&&[j3[2],j3[3]],'三次職で決まります'));
  h.push(tr('7段目',f&&pick(f[2],'t7'),f?'選んでください（'+f[2].map(x=>x[0]).join('・')+'）':'四次職で決まります'));
  $('skl').innerHTML=h.join('')}
-function load(o){o=o||{};const set=()=>F.forEach(e=>{e.value=o[e.id]!=null?o[e.id]:''});set();jobUI();set();jobUI();set()}
+function load(o){o=o||{};const set=()=>F.forEach(e=>{const v=o[e.id];if(LIM.some(([k])=>'ehtc-'+k===e.id)&&v!=null&&v!==''&&+v&&![...e.options].some(x=>x.value===String(v)))e.appendChild(Object.assign(document.createElement('option'),{value:String(v),textContent:String(v)}));e.value=o[e.id]!=null?o[e.id]:''});set();jobUI();set();jobUI();set()}
 function rkv(i){const e=$('rk'+i);return e.dataset.u?(e.dataset.prev||''):e.value}
 function info(i){const p=PARTS[i];
  if(i===0){const w=WP.find(x=>x[0]===g('wp'));if(!w)return{lab:'',cls:null,ch:true};

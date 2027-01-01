@@ -146,7 +146,7 @@ window.ehtView = function () {
       }
       let first = true;
       pairs.forEach(pr => {
-        const s = pr.querySelector('select'), inp = pr.querySelector('input');
+        const s = pr.querySelector('select'), inp = pr.querySelector('input') || pr.querySelectorAll('select')[1];
         if (!s || pr.offsetParent === null) return;
         const name = s.value ? s.selectedOptions[0].text : '';
         if (!name) return;
