@@ -308,7 +308,7 @@ window.ehtView = function () {
       cell(tr), cell(vt),
       cell(val('pr'), val('pr') ? { bg: RK[val('pr')] || '#f3f4f6', fc: '#111827', b: 1, ha: 'CENTER' } : {}),
       sk('ps'), sk('pt'), pq(0), pq(1), pq(2),
-      cell(val('wp')), cell(txt('rk1')), cell([val('u1'), val('u2')].filter(Boolean).join(' / ')),
+      cell((val('wp') || '').replace(/^超越した/, '')), cell(txt('rk1')), cell([val('u1'), val('u2')].filter(Boolean).join(' / ')),
       cell(L.spd == null ? '' : Math.round(L.spd * 1000) / 1000, { ha: 'RIGHT' }),
       cell(lack, lack === '' ? {} : (lack > 0 ? { fc: '#dc2626', b: 1, ha: 'RIGHT', bg: '#ffe4e8' } : { fc: '#15803d', b: 1, ha: 'RIGHT' })),
       op('致命打率'), op('回避率'), op('被ダメ25%カット率'), op('全体攻撃力'), op('致命被害'),
