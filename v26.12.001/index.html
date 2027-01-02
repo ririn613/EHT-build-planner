@@ -674,7 +674,7 @@ function calc0(){{const r=$('rar');if(r){if(r.value)r.dataset.r=r.value;else del
  $('spd').textContent=spd==null?'—':spd.toFixed(3)+'秒';
  const lack=need==null?null:need-tot['攻撃速度'],fz=w&&(g('job')==='バーサーカー')&&(NEED[w[1].toFixed(1)]||[])[1]!=null?'フューリー時は':'';
  $('msg').innerHTML=need==null?'武器を選んでください':lack<=0?'<span class="ok">'+fz+'0.25に届いています（'+(lack===0?'ぴったり':(-lack)+'%過剰')+'）</span>':'<span class="ng">'+fz+'0.25まで、攻撃速度OPが'+lack+'%不足</span>';
- if(window.ehtcColorX)ehtcColorX();window.ehtcLast={spd:spd,lack:lack,cr:tot['致命打率'],ev:tot['回避率'],cut:tot['被ダメ25%カット率'],tot:Object.assign({},tot),cnt:(typeof cnt==='object'?Object.assign({},cnt):{})};$('bar').style.width=need?Math.min(100,tot['攻撃速度']/need*100)+'%':'0';
+ if(window.ehtcColorX)ehtcColorX();window.ehtcLast={fury:!!fz,spd:spd,lack:lack,cr:tot['致命打率'],ev:tot['回避率'],cut:tot['被ダメ25%カット率'],tot:Object.assign({},tot),cnt:(typeof cnt==='object'?Object.assign({},cnt):{})};$('bar').style.width=need?Math.min(100,tot['攻撃速度']/need*100)+'%':'0';
  if(window.ehtcGogai)ehtcGogai(lack);if(window.ehtcMato)ehtcMato(need?Math.max(0,Math.min(1,tot['攻撃速度']/need)):null,lack,ts,tot);$('need').textContent=need==null?'':'0.25に必要な攻撃速度 '+need+'%（OP・ペット装備・性格の合計 '+tot['攻撃速度']+'%）'+((g('job')==='バーサーカー')&&w&&(NEED[w[1].toFixed(1)]||[])[1]!=null?'。バーサーカー系はフューリー時の値':'');
  $('sum').innerHTML=Object.keys(ts).map(k=>{const t=ts[k],v=tot[k],d=t==null?null:t-v;return '<tr><td>'+k+'</td><td class="n">'+(t==null?'—':t)+'</td><td class="n">'+v+'</td><td class="n '+(d==null?'':d>0?'short':d===0?'just':d<=-10?'extra':'spare')+'">'+(d==null?'—':d>0?'不足'+d:d===0?'ぴったり':'過剰'+(-d))+'</td><td class="n">'+(k==='攻撃速度'?pet:k==='致命打率'?pcr:'')+'</td><td class="n">'+(k==='攻撃速度'&&per?(per>0?'+':'')+per:(PCE[g('pers')]||[])[0]===k?(PCE[g('pers')][1]>0?'+':'')+PCE[g('pers')][1]:'')+'</td></tr>'}).join('');
  {const VS={'献身':['被弾時の1秒無敵の発動率',[2,4,6],'%'],'正義':['モンスターへのダメージ増加',[10,20,30],'%'],'名誉':['PvPの被ダメージ減少',[8,16,24],'%'],'慈悲':['体力が一定未満で全体攻撃力+50%（体力の条件）',[10,20,30],'%未満'],'霊性':['致命傷で体力25%回復の確率',[10,20,30],'%']};
@@ -720,8 +720,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});new Mutatio
 /* 魔都：攻撃速度が0.25に近づくほど月が満ちる。闇の声がひとこと言う（見た目だけ） */
 {let box=null,st=[null,null,{},{}],tm=0,ty=0,last='',ix=0,full=false;const on=()=>R.isConnected&&R.classList.contains('mato');
 const ALL=['弱点を突け。さすれば もう一手 くれてやろう。','補助を笑う者は 補助に泣く。長く戦うほどに な……','合体……？ ここは装備の館だ。よそを当たれ。','交渉か。まずは 手持ちの石を 見せてもらおう。','守りを捨てた者の末路なら 足元の砂に 聞くがよい。','物理が効かぬ？ ならば なぜ 準備を怠った。','保存は済んだか。この先に 記録の場所は ない。','全滅するのも また 勉強よ。'];
-const lines=()=>{const[f,l,g,t]=st,a=[],miss=k=>g[k]!=null&&t[k]!=null?g[k]-t[k]:0;if(f==null)a.push('得物も持たずに 魔都を歩くか。武器を選べ。');else if(l>0)a.push('月が 満ちぬ。速さが '+l+'% 足りぬようだ……');else if(l<=-10)a.push('過ぎた速さは 器から こぼれる。'+(-l)+'% は 他へ回せ。');else a.push('月は満ちた。今宵の魔物は ことのほか 騒がしい……');
- if(f!=null){const c=miss('致命打率'),e=miss('回避率');if(c>0)a.push('急所が 見えておらぬな。致命打率が '+c+'% 足りぬ。');if(e>0)a.push('その身のこなしで 避けるつもりか。回避率が '+e+'% 足りぬ。')}return a};
+const gv=k=>{const e=$(k);return e?String(e.value||'').trim():''};
+/* 装備の中身を見る：フューリー・タンク・カオス・体力のない部位・2倍ゴールドなど・焼き入れの空き */
+const gear=()=>{const o={sp:[],frail:[],chaos:/カオス/.test(gv('wp')),greed:false,cold:false},N=['武器','頭','鎧','手','足','腰','首','指'],tk=gv('task');
+ o.spd=window.ehtcLast&&ehtcLast.spd!=null?ehtcLast.spd:9;o.hoof=!!gv('q0r');o.fury=!!(window.ehtcLast&&ehtcLast.fury);
+ o.tank=/タンク|ヒーラー/.test(tk)||((!tk||/PVP/i.test(tk))&&/^(ガーディアン|ダークロード|バーバリアン|ミンストレル)$/.test(gv('j3')));
+ for(let i=0;i<8;i++){const r=[0,1,2,3].map(j=>gv('p'+i+'r'+j+'o')),z=['p'+i+'c','p'+i+'t','ru'+i];if(!r.some(x=>x))continue;const k=gv('rk'+i);if(k==='カオス')o.chaos=true;if(!gv('p'+i+'to')&&k!=='太古')o.cold=true;
+  if(r.some(x=>/^(2倍ゴールド獲得確率|獲得経験値)$/.test(x)))o.greed=true;[0,1,2,3].map(j=>'p'+i+'r'+j).concat(z).forEach(n=>{if(gv(n+'o')==='攻撃速度'&&+gv(n+'v')>0)o.sp.push(+gv(n+'v'))});
+  if(o.tank&&!r.concat(z.map(n=>gv(n+'o'))).includes('体力'))o.frail.push(N[i])}return o};
+const lines=()=>{const[f,l,g,t]=st,a=[],q=gear(),miss=k=>g[k]!=null&&t[k]!=null?g[k]-t[k]:0;if(f==null)a.push('得物も持たずに 魔都を歩くか。武器を選べ。');else if(q.fury&&q.sp.some(v=>v<=-l))a.push('怒りに 身を 任せよ。その速さは もはや 要らぬ。');else if(l>0&&q.tank&&q.spd<=.5)a.push('月は まだ 満ちぬ。だが 守り手ならば これで 足りよう。');else if(l>0)a.push('月が 満ちぬ。速さが '+l+'% 足りぬようだ……');else if(l<=-10)a.push('過ぎた速さは 器から こぼれる。'+(-l)+'% は 他へ回せ。');else a.push('月は満ちた。今宵の魔物は ことのほか 騒がしい……');
+ if(f!=null){const c=q.tank?0:miss('致命打率'),e=miss('回避率'),cut=q.tank?miss('被ダメ25%カット率'):0;if(c>0)a.push(c<=12&&q.hoof?'急所は '+(50-c)+'% か。だが 獣の蹄が 残りを 埋めておるやも しれぬぞ。':'急所が 見えておらぬな。致命打率が '+c+'% 足りぬ。');if(e>0)a.push('その身のこなしで 避けるつもりか。回避率が '+e+'% 足りぬ。');
+ if(q.chaos)a.push('まだ 混沌を 纏うか。深淵が お前を 待っておる……');if(q.frail.length)a.push(q.frail.join('と ')+'が 脆い。魔物は そこから 喰らうぞ。');if(q.greed)a.push('戦場に 欲を 持ち込んだな。');
+ if((l<=0||(q.tank&&q.spd<=.5))&&c<=0&&e<=0&&cut<=0&&!q.frail.length&&!q.chaos&&q.cold)a.push('器は 整った。炎に くべる時が 来たようだ。')}return a};
 const say=(x,who)=>{if(!box||x===last)return;last=x;box.querySelector('.sy small').textContent=who||'闇の声';clearInterval(ty);const e=box.querySelector('.sy span');if(matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=x;return}let i=0;e.textContent='';ty=setInterval(()=>{if(!box){clearInterval(ty);return}e.textContent=x.slice(0,++i);if(i>=x.length)clearInterval(ty)},45)};
 const talk=()=>{const a=lines();ix++;say(ix%2?a[Math.floor(ix/2)%a.length]:ALL[Math.floor(Math.random()*ALL.length)])};
 let who='';const val=k=>{const e=$(k);return e?e.value.trim():''};
